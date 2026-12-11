@@ -265,7 +265,7 @@ public final class ClickGuiRenderer {
       dl.addRectFilled(x + navX + indicator * navW + 20, y + 48,
          x + navX + indicator * navW + navW - 24, y + 50, studioColor(0xCBDC56, open), 2);
       ImGui.setCursorPos(workspaceW - 56, 12);
-      if (ImGui.invisibleButton("##studio_close", 22, 26)) Minecraft.getInstance().gui.setScreen(null);
+      if (ImGui.invisibleButton("##studio_close", 22, 26)) Minecraft.getInstance().setScreen(null);
       studioText(dl, x + workspaceW - 52, y + 17, "x", 0xCDC2B6);
       ImGui.end();
       ImGui.popStyleVar(2);
@@ -2744,7 +2744,7 @@ public final class ClickGuiRenderer {
       float y = ImGui.getCursorPosY() + SpectreWidgets.s(14.0F);
       ImGui.setCursorPos(pad, y);
       if (SpectreWidgets.chipButton("##editlayout", "Edit Layout", buttonW, h, true)) {
-         Minecraft.getInstance().gui.setScreen(new HudEditorScreen());
+         Minecraft.getInstance().setScreen(new HudEditorScreen());
       }
 
       ImGui.setCursorPos(pad + buttonW + gap, y);

@@ -8,6 +8,7 @@ import net.spectre.client.module.impl.render.FreelookModule;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +26,7 @@ public abstract class MixinCamera {
    @Shadow
    protected abstract void setPosition(double var1, double var3, double var5);
 
-   @WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"))
+   @WrapOperation(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"))
    private void spectre$freelookRotation(Camera camera, float yRot, float xRot, Operation<Void> original) {
       FreelookModule freelook = ModuleRegistry.get(FreelookModule.class);
       if (FreecamModule.active == null && freelook != null && freelook.isEnabled()) {
@@ -35,22 +36,18 @@ public abstract class MixinCamera {
       }
    }
 
-   @WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"))
+   @WrapOperation(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"))
    private float spectre$freelookThroughBlocks(Camera camera, float distance, Operation<Float> original) {
       return FreelookModule.throughBlocks() ? distance : (Float)original.call(new Object[]{camera, distance});
    }
 
-   @Inject(method = "alignWithEntity", at = @At("RETURN"))
-   private void spectre$freecamCamera(float partialTick, CallbackInfo ci) {
+   @Inject(method = "setup", at = @At("RETURN"))
+   private void spectre$freecamCamera(CallbackInfo ci) {
       FreecamModule freecam = FreecamModule.active;
       if (freecam != null) {
+         float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
          this.setPosition(freecam.getX(partialTick), freecam.getY(partialTick), freecam.getZ(partialTick));
          this.setRotation(freecam.getYaw(), freecam.getPitch());
       }
-   }
-   @Inject(method="extractRenderState",at=@At("TAIL"))
-   private void spectre$cameraState(net.minecraft.client.renderer.state.level.CameraRenderState state,float tick,CallbackInfo ci){
-      if(net.spectre.client.module.impl.render.NoRenderModule.hideBlindnessDarkness())state.entityRenderState.doesMobEffectBlockSky=false;
-      if(FreecamModule.active!=null || ((Camera)(Object)this).isDetached()&&FreelookModule.throughBlocks())state.smartCull=false;
    }
 }

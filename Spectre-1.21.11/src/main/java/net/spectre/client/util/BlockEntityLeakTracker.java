@@ -98,8 +98,8 @@ public final class BlockEntityLeakTracker {
             case "sign" -> Blocks.OAK_SIGN;
             case "hanging_sign" -> Blocks.OAK_HANGING_SIGN;
             case "skull" -> Blocks.SKELETON_SKULL;
-            case "banner" -> Blocks.BANNER.white();
-            case "bed" -> Blocks.BED.red();
+            case "banner" -> Blocks.WHITE_BANNER;
+            case "bed" -> Blocks.WHITE_BED;
             case "brushable_block" -> Blocks.SUSPICIOUS_SAND;
             default -> null;
          };

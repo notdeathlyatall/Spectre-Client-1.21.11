@@ -167,7 +167,7 @@ public final class SpamModule extends ClientModule {
    }
 
    private static void sendPlayerMsg(Minecraft mc, ClientPacketListener connection, String message) {
-      mc.gui.hud.getChat().addRecentChat(message);
+      mc.gui.getChat().addRecentChat(message);
       if (message.startsWith("/")) {
          connection.sendCommand(message.substring(1));
       } else {

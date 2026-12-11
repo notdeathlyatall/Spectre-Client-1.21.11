@@ -412,8 +412,8 @@ public final class TrajectoriesModule extends ClientModule implements HudOverlay
          float partialTick = event.partialTick;
          this.choosePalette();
          this.onTop = this.throughWalls.get();
-         this.canvas.begin(mc.gameRenderer.mainCamera());
-         this.camera = mc.gameRenderer.mainCamera().position();
+         this.canvas.begin(mc.gameRenderer.getMainCamera());
+         this.camera = mc.gameRenderer.getMainCamera().position();
          LivingEntity focus = this.targetBox.get() ? CombatTarget.current(6000L) : null;
          if (this.aimPreview.get()) {
             this.drawAim(world, player, partialTick, now, time, focus);
@@ -588,7 +588,7 @@ public final class TrajectoriesModule extends ClientModule implements HudOverlay
 
    private void crossbowVolley(ClientLevel world, LocalPlayer player, float partialTick, ChargedProjectiles loaded) {
       if (!loaded.isEmpty()) {
-         List<ItemStack> rounds = loaded.items().stream().map(net.minecraft.world.item.ItemStackTemplate::create).toList();
+         List<ItemStack> rounds = loaded.getItems();
          float speed = loaded.contains(Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
          int count = rounds.size();
          float gap = count > 1 ? 20.0F / (count - 1) : 0.0F;

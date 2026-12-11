@@ -32,8 +32,8 @@ public final class GeodeGlowScan {
    private int chunkZ;
 
    public int scan(ClientLevel level, LevelChunk chunk, LongConsumer hit) {
-      this.chunkX = chunk.getPos().x();
-      this.chunkZ = chunk.getPos().z();
+      this.chunkX = chunk.getPos().x;
+      this.chunkZ = chunk.getPos().z;
       if (!this.cacheLight(level)) {
          return 0;
       } else {

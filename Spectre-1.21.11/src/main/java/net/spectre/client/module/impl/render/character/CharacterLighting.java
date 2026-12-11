@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.level.CardinalLighting;
+import net.minecraft.world.level.dimension.DimensionType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -40,7 +40,7 @@ public final class CharacterLighting {
 
    private static boolean nether() {
       ClientLevel level = Minecraft.getInstance().level;
-      return level != null && level.dimensionType().cardinalLightType() == CardinalLighting.Type.NETHER;
+      return level != null && level.dimensionType().cardinalLightType() == DimensionType.CardinalLightType.NETHER;
    }
 
    private static Lights transformed(Matrix4f matrix) {

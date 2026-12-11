@@ -20,7 +20,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
-import com.mojang.blaze3d.PrimitiveTopology;
 import java.nio.ByteBuffer;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -33,16 +32,15 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 
-import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.PerspectiveProjectionMatrixBuffer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
@@ -60,13 +58,13 @@ final class ShaderEspPass {
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/glow_esp"))
       .withVertexShader("core/screenquad")
       .withFragmentShader(Identifier.fromNamespaceAndPath("spectre", "core/glow_esp"))
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("SilhouetteSampler").build())
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("HaloSampler").build())
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withUniform("GlowEspConfig", UniformType.UNIFORM_BUFFER).build())
-      .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(java.util.Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA), com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, 7))
+      .withSampler("SilhouetteSampler")
+      .withSampler("HaloSampler")
+      .withUniform("GlowEspConfig", UniformType.UNIFORM_BUFFER)
+      .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
       
-      .withDepthStencilState(java.util.Optional.empty())
-      .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+      
+      
       .build();
    private static final Supplier<String> PASS_LABEL = () -> "Spectre glow esp";
    private static final Supplier<String> CONFIG_LABEL = () -> "Spectre glow esp config";
@@ -75,7 +73,7 @@ final class ShaderEspPass {
    private static final PoseStack POSE = new PoseStack();
    private static final Map<Entity, EntityRenderState> KEPT = new IdentityHashMap<>();
    private static ShaderEspPass.Rig rig;
-   private static ProjectionMatrixBuffer projectionBuffer;
+   private static PerspectiveProjectionMatrixBuffer projectionBuffer;
    private static TextureTarget mask;
    private static AuraBlur blur;
    private static GpuBuffer config;
@@ -103,11 +101,11 @@ final class ShaderEspPass {
 
    static boolean paint(Camera camera, Matrix4f viewRotation, Matrix4f projection, Entity[] entities, int[] tints, int count, long frame) {
       Minecraft mc = Minecraft.getInstance();
-      RenderTarget main = mc.gameRenderer.mainRenderTarget();
+      RenderTarget main = mc.getMainRenderTarget();
       if (count > 0
          && mc.level != null
          && mc.isGameLoadFinished()
-         && !mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.isPanoramicMode
+         && !mc.gameRenderer.isPanoramicMode()
          && main.getColorTexture() != null
          && main.width > 0
          && main.height > 0) {
@@ -126,10 +124,10 @@ final class ShaderEspPass {
             }
 
             if (projectionBuffer == null) {
-               projectionBuffer = new ProjectionMatrixBuffer("spectre glow esp");
+               projectionBuffer = new PerspectiveProjectionMatrixBuffer("spectre glow esp");
             }
 
-            device.createCommandEncoder().clearColorTexture(mask.getColorTexture(), new org.joml.Vector4f());
+            device.createCommandEncoder().clearColorTexture(mask.getColorTexture(), 0);
             submit(mc, camera, entities, tints, count, frame);
             flush(viewRotation, projection);
             return true;
@@ -188,7 +186,7 @@ final class ShaderEspPass {
       RenderSystem.outputDepthTextureOverride = null;
 
       try {
-         try (var frame = rig.features.prepareFrame(rig.storage)) { frame.executeOutline(); }
+         rig.features.renderAllFeatures();
       } finally {
          RenderSystem.outputColorTextureOverride = previousColor;
          RenderSystem.outputDepthTextureOverride = previousDepth;
@@ -201,7 +199,7 @@ final class ShaderEspPass {
    }
 
    static void compose(float strokePx, float aura, float reachPx, float fill, float phase, int sheenArgb, float sheen) {
-      RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+      RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
       CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
       GpuTextureView halo = blur.spread(encoder, mask.getColorTextureView(), mask.width, mask.height, Math.max(reachPx, strokePx + 2.0F));
       configData.putFloat(0, strokePx);
@@ -214,12 +212,12 @@ final class ShaderEspPass {
       configData.putFloat(28, sheen);
       encoder.writeToBuffer(configSlice, configData);
 
-      try (RenderPass pass = encoder.createRenderPass(PASS_LABEL, main.getColorTextureView(), java.util.Optional.empty())) {
+      try (RenderPass pass = encoder.createRenderPass(PASS_LABEL, main.getColorTextureView(), java.util.OptionalInt.empty())) {
          pass.setPipeline(PIPELINE);
          pass.setUniform("GlowEspConfig", configSlice);
          pass.bindTexture("SilhouetteSampler", mask.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          pass.bindTexture("HaloSampler", halo, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-         pass.draw(0, 3, 0, 1);
+         pass.draw(0, 3);
       }
    }
 
@@ -238,7 +236,7 @@ final class ShaderEspPass {
    }
 
    private static void allocate(int width, int height) {
-      mask = new TextureTarget("Spectre glow esp mask", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      mask = new TextureTarget("Spectre glow esp mask", width, height, false);
       blur = new AuraBlur("Spectre glow esp aura");
       config = RenderSystem.getDevice().createBuffer(CONFIG_LABEL, 136, 32L);
       configSlice = config.slice();
@@ -280,7 +278,7 @@ final class ShaderEspPass {
       SubmitNodeStorage storage = new SubmitNodeStorage();
       final FeatureRenderDispatcher features;
       Rig(Minecraft mc) {
-         features = new FeatureRenderDispatcher(mc.gameRenderer.renderBuffers(), mc.getModelManager(), mc.getAtlasManager(), mc.font, mc.gameRenderer.gameRenderState());
+         features = new FeatureRenderDispatcher(storage, mc.getBlockRenderer(), mc.renderBuffers().bufferSource(), mc.getAtlasManager(), mc.renderBuffers().outlineBufferSource(), mc.renderBuffers().bufferSource(), mc.font);
       }
       void close() { features.close(); }
    }

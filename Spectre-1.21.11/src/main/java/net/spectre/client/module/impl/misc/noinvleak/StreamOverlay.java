@@ -2,14 +2,14 @@ package net.spectre.client.module.impl.misc.noinvleak;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuFence;
-import com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView;
+import com.mojang.blaze3d.buffers.GpuBuffer.MappedView;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.sun.jna.Platform;
 import imgui.ImDrawList;
 import imgui.ImGui;
@@ -437,11 +437,11 @@ public final class StreamOverlay {
    private static void allocate(int px) {
       int side = 7 * px;
       GpuDevice device = RenderSystem.getDevice();
-      scratch = device.createTexture("Spectre overlay icons", 15, GpuFormat.RGBA8_UNORM, side, side, 1, 1);
+      scratch = device.createTexture("Spectre overlay icons", 15, TextureFormat.RGBA8, side, side, 1, 1);
       scratchView = device.createTextureView(scratch);
-      scratchDepth = device.createTexture("Spectre overlay icon depth", 8, GpuFormat.D32_FLOAT, side, side, 1, 1);
+      scratchDepth = device.createTexture("Spectre overlay icon depth", 8, TextureFormat.DEPTH32, side, side, 1, 1);
       scratchDepthView = device.createTextureView(scratchDepth);
-      device.createCommandEncoder().clearColorAndDepthTextures(scratch, new org.joml.Vector4f(), scratchDepth, 0.0);
+      device.createCommandEncoder().clearColorAndDepthTextures(scratch, 0, scratchDepth, 0.0);
       iconPx = px;
    }
 
@@ -495,7 +495,7 @@ public final class StreamOverlay {
             }
          }
 
-         try (MappedView view = readback.slice(0L, used).map(true, false)) {
+         try (MappedView view = encoder.mapBuffer(readback.slice(0L, used), true, false)) {
             ByteBuffer data = view.data();
 
             for (int c = 0; c < pending; c++) {
@@ -556,7 +556,7 @@ public final class StreamOverlay {
             long bytes = (long)asyncRegion[2] * asyncRegion[3] * 4L;
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
 
-            try (MappedView view = asyncBuffer.slice(0L, bytes).map(true, false)) {
+            try (MappedView view = encoder.mapBuffer(asyncBuffer.slice(0L, bytes), true, false)) {
                changed = unpackBackground(view.data(), 0, asyncRegion, true, slotBits, scale);
             }
          }
@@ -576,7 +576,7 @@ public final class StreamOverlay {
    }
 
    private static long frameTextureBytes() {
-      GpuTexture frame = Minecraft.getInstance().gameRenderer.mainRenderTarget().getColorTexture();
+      GpuTexture frame = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
       return (long)frame.getWidth(0) * frame.getHeight(0) * 4L;
    }
 
@@ -615,7 +615,7 @@ public final class StreamOverlay {
    private static void copyRegion(CommandEncoder encoder, GpuBuffer target, long offset, int[] region) {
       Minecraft mc = Minecraft.getInstance();
       encoder.copyTextureToBuffer(
-         mc.gameRenderer.mainRenderTarget().getColorTexture(),
+         mc.getMainRenderTarget().getColorTexture(),
          target,
          offset,
          NOTHING,

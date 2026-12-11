@@ -104,8 +104,8 @@ public final class AmethystBypassModule extends ClientModule {
                this.bypassScanned.removeIf(keyx -> !inRange(keyx, center, radius) || !LevelUtil.isLoaded(level, ChunkPos.getX(keyx), ChunkPos.getZ(keyx)));
                this.bypassMarkers.keySet().removeIf(keyx -> !this.bypassScanned.contains(keyx));
 
-               for (int x = center.x() - radius; x <= center.x() + radius; x++) {
-                  for (int z = center.z() - radius; z <= center.z() + radius; z++) {
+               for (int x = center.x - radius; x <= center.x + radius; x++) {
+                  for (int z = center.z - radius; z <= center.z + radius; z++) {
                      long key = ChunkPos.asLong(x, z);
                      if (LevelUtil.isLoaded(level, x, z) && !this.bypassScanned.contains(key)) {
                         this.queue.add(new ChunkPos(x, z));
@@ -115,8 +115,8 @@ public final class AmethystBypassModule extends ClientModule {
             } else {
                this.found.clear();
 
-               for (int x = center.x() - radius; x <= center.x() + radius; x++) {
-                  for (int zx = center.z() - radius; zx <= center.z() + radius; zx++) {
+               for (int x = center.x - radius; x <= center.x + radius; x++) {
+                  for (int zx = center.z - radius; zx <= center.z + radius; zx++) {
                      if (LevelUtil.isLoaded(level, x, zx)) {
                         this.queue.add(new ChunkPos(x, zx));
                      }
@@ -129,11 +129,11 @@ public final class AmethystBypassModule extends ClientModule {
 
          while (!this.queue.isEmpty() && System.nanoTime() < deadline) {
             ChunkPos pos = this.queue.poll();
-            if (LevelUtil.isLoaded(level, pos.x(), pos.z())) {
-               LevelChunk chunk = level.getChunk(pos.x(), pos.z());
+            if (LevelUtil.isLoaded(level, pos.x, pos.z)) {
+               LevelChunk chunk = level.getChunk(pos.x, pos.z);
                if (bypass) {
                   collectPaletteLeak(chunk, this.bypassMarkers);
-                  this.bypassScanned.add(pos.pack());
+                  this.bypassScanned.add(pos.toLong());
                } else if (this.method.is("ANBS+ Scan")) {
                   this.collectGlow(level, chunk);
                } else {
@@ -162,7 +162,7 @@ public final class AmethystBypassModule extends ClientModule {
    private static boolean inRange(long chunkKey, ChunkPos center, int radius) {
       int x = ChunkPos.getX(chunkKey);
       int z = ChunkPos.getZ(chunkKey);
-      return Math.abs(x - center.x()) <= radius && Math.abs(z - center.z()) <= radius;
+      return Math.abs(x - center.x) <= radius && Math.abs(z - center.z) <= radius;
    }
 
    private static long[] markersToLongArray(Long2ObjectOpenHashMap<BlockPos> markers) {
@@ -210,7 +210,7 @@ public final class AmethystBypassModule extends ClientModule {
             if (!states.maybeHas(state -> false) && states.maybeHas(AmethystBypassModule::isBud)) {
                int baseY = (minSectionY + i) * 16;
                BlockPos marker = pickMarker(chunk, section, baseY, pos);
-               out.put(pos.pack(), marker != null ? marker : new BlockPos(pos.getMinBlockX() + 8, baseY + 8, pos.getMinBlockZ() + 8));
+               out.put(pos.toLong(), marker != null ? marker : new BlockPos(pos.getMinBlockX() + 8, baseY + 8, pos.getMinBlockZ() + 8));
                return;
             }
          }
@@ -235,7 +235,7 @@ public final class AmethystBypassModule extends ClientModule {
                   for (Direction direction : Direction.values()) {
                      int nx = worldX + direction.getStepX();
                      int nz = worldZ + direction.getStepZ();
-                     if (nx >> 4 == pos.x() && nz >> 4 == pos.z()) {
+                     if (nx >> 4 == pos.x && nz >> 4 == pos.z) {
                         neighbour.set(nx, worldY + direction.getStepY(), nz);
                         Block block = chunk.getBlockState(neighbour).getBlock();
                         if (block == Blocks.AMETHYST_BLOCK || block == Blocks.BUDDING_AMETHYST) {

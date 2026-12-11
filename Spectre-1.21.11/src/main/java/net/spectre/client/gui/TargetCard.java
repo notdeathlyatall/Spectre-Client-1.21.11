@@ -282,7 +282,7 @@ final class TargetCard {
             drawn = true;
          }
       } else {
-         net.minecraft.world.item.Item egg = SpawnEggItem.byId(this.target.getType()).map(net.minecraft.core.Holder::value).orElse(null);
+         net.minecraft.world.item.Item egg = SpawnEggItem.byId(this.target.getType());
          if (egg != null) {
             float shown = ItemIcons.pixels(face);
             float ex = Math.round(fx + (size - shown) * 0.5F);

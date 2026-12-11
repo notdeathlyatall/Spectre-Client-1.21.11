@@ -11,7 +11,7 @@ import net.spectre.client.module.impl.movement.EntityControlModule;
 import net.spectre.client.module.impl.movement.EntitySpeedModule;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -154,7 +154,7 @@ public final class EntityControlVehicleHook {
    public static boolean isPhysicallyDown(KeyMapping mapping) {
       Minecraft mc = Minecraft.getInstance();
       if (mc.screen == null && !mapping.isUnbound() && !isFreecamActive()) {
-         Key key = KeyMappingHelper.getBoundKeyOf(mapping);
+         Key key = KeyBindingHelper.getBoundKeyOf(mapping);
          Type type = key.getType();
          if (type == Type.KEYSYM) {
             return InputConstants.isKeyDown(mc.getWindow(), key.getValue());

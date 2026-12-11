@@ -184,7 +184,7 @@ public final class TotemSpiritModule extends ClientModule {
 
          if (this.count != 0) {
             this.palette.resolve(this.colorMode.get(), CosmeticAccent.argb(), this.bodyColor.argb(), this.auraColor.argb());
-            this.canvas.begin(mc.gameRenderer.mainCamera());
+            this.canvas.begin(mc.gameRenderer.getMainCamera());
 
             for (int n = 0; n < this.count; n++) {
                TotemSpiritModule.Spirit spirit = this.spirits[(this.head + n) % 12];

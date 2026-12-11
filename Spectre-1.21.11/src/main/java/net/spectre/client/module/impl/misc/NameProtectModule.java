@@ -276,7 +276,7 @@ public final class NameProtectModule extends ClientModule {
             clearDisplayCache();
             Arrays.fill(recentChat, null);
             if (mc.gui != null) {
-               mc.gui.hud.getChat().rescaleChat();
+               mc.gui.getChat().rescaleChat();
             }
          });
       }
@@ -310,7 +310,7 @@ public final class NameProtectModule extends ClientModule {
       if (this.chatRefreshPending && this.chatRefreshCooldown == 0 && !chatOpen(mc) && mc.gui != null) {
          this.chatRefreshPending = false;
          this.chatRefreshCooldown = 20;
-         mc.gui.hud.getChat().rescaleChat();
+         mc.gui.getChat().rescaleChat();
       }
    }
 
@@ -542,6 +542,6 @@ public final class NameProtectModule extends ClientModule {
    }
 
    private static boolean chatOpen(Minecraft mc) {
-      return mc.gui != null && mc.gui.hud.getChat().isChatFocused();
+      return mc.gui != null && mc.gui.getChat().isChatFocused();
    }
 }

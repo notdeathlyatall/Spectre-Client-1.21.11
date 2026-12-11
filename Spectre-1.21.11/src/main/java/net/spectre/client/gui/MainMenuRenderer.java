@@ -35,12 +35,12 @@ final class MainMenuRenderer {
    void render() {
       Minecraft mc = Minecraft.getInstance();
       long now = System.nanoTime();
-      if (mc.gui.overlay() != null) {
+      if (mc.getOverlay() != null) {
          this.openedAt = now;
       }
 
       ImGuiIO io = ImGui.getIO();
-      boolean live = mc.gui.overlay() == null;
+      boolean live = mc.getOverlay() == null;
       float t = (float)(now - this.openedAt) / 1.0E9F;
       float mx = io.getMousePosX();
       float my = io.getMousePosY();

@@ -6,7 +6,7 @@ import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.textures.TextureFormat;
 import imgui.ImDrawList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
@@ -240,13 +240,13 @@ final class BlockIcons {
    private static void addPage(BlockIcons.Sheet sheet) {
       GpuDevice device = RenderSystem.getDevice();
       if (sheet.depth == null) {
-         sheet.depth = device.createTexture("Spectre block icons depth", 8, GpuFormat.D32_FLOAT, 1024, 1024, 1, 1);
+         sheet.depth = device.createTexture("Spectre block icons depth", 8, TextureFormat.DEPTH32, 1024, 1024, 1, 1);
          sheet.depthView = device.createTextureView(sheet.depth);
       }
 
-      GpuTexture page = device.createTexture("Spectre block icons " + sheet.cell + "px", 15, GpuFormat.RGBA8_UNORM, 1024, 1024, 1, 1);
+      GpuTexture page = device.createTexture("Spectre block icons " + sheet.cell + "px", 15, TextureFormat.RGBA8, 1024, 1024, 1, 1);
       CommandEncoder encoder = device.createCommandEncoder();
-      encoder.clearColorAndDepthTextures(page, new org.joml.Vector4f(), sheet.depth, 0.0);
+      encoder.clearColorAndDepthTextures(page, 0, sheet.depth, 0.0);
       sheet.pages.add(page);
       sheet.views.add(device.createTextureView(page));
       sheet.used = 0;
@@ -261,7 +261,7 @@ final class BlockIcons {
       BlockState state = block.defaultBlockState();
 
       try {
-         TextureAtlasSprite sprite = mc.getModelManager().getBlockStateModelSet().getParticleMaterial(state).sprite();
+         TextureAtlasSprite sprite = mc.getModelManager().getBlockModelShaper().getParticleIcon(state);
          if (MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name())) {
             return icon;
          }

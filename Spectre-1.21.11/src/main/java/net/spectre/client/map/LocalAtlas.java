@@ -78,7 +78,7 @@ public final class LocalAtlas implements AutoCloseable {
                 if(capturing==null)return null;
                 sectionIndex=0;sections.clear();minY=level.getMinY();
             }
-            long key=AtlasGpu.key(capturing.getPos().x(),capturing.getPos().z());
+            long key=AtlasGpu.key(capturing.getPos().x,capturing.getPos().z);
             if(!wanted.contains(key)||chunk(key)!=capturing){capturing=null;sections.clear();return null;}
             long deadline=System.nanoTime()+2_000_000;int copied=0;
             while(sectionIndex<capturing.getSections().length && copied++<8){
@@ -87,7 +87,7 @@ public final class LocalAtlas implements AutoCloseable {
                 if(System.nanoTime()>deadline)break;
             }
             if(sectionIndex==capturing.getSections().length){
-                int cx=capturing.getPos().x(),cz=capturing.getPos().z(),bottom=minY;
+                int cx=capturing.getPos().x,cz=capturing.getPos().z,bottom=minY;
                 var copies=new ArrayList<>(sections);capturing=null;sections.clear();
                 cellsFuture=worker.submit(()->decode(cx,cz,bottom,copies));
             }

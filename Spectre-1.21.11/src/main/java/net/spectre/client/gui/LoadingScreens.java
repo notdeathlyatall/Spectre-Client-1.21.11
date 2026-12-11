@@ -43,7 +43,7 @@ public final class LoadingScreens {
          return true;
       } else {
          Minecraft mc = Minecraft.getInstance();
-         return mc.gui.overlay() instanceof LoadingOverlay
+         return mc.getOverlay() instanceof LoadingOverlay
             || mc.screen instanceof LevelLoadingScreen
             || mc.screen instanceof GenericMessageScreen
             || mc.screen instanceof ProgressScreen;
@@ -57,7 +57,7 @@ public final class LoadingScreens {
          float alpha;
          float progress;
          String status;
-         if (mc.gui.overlay() instanceof LoadingOverlay overlay) {
+         if (mc.getOverlay() instanceof LoadingOverlay overlay) {
             AccessorLoadingOverlay state = (AccessorLoadingOverlay)overlay;
             alpha = reloadAlpha(state);
             progress = state.spectre$getProgress();

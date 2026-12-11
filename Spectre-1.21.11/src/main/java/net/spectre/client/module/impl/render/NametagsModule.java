@@ -17,7 +17,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.Entity;
@@ -79,8 +79,8 @@ public class NametagsModule extends ClientModule {
    @EventHandler
    public void onRender2D(Render2DEvent event) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.level != null && mc.player != null && !mc.gui.hud.isHidden()) {
-         Camera camera = mc.gameRenderer.mainCamera();
+      if (mc.level != null && mc.player != null && !mc.options.hideGui) {
+         Camera camera = mc.gameRenderer.getMainCamera();
          if (camera != null && camera.isInitialized()) {
             float partialTick = event.partialTick;
             Vec3 eye = mc.player.getEyePosition(partialTick);
@@ -130,7 +130,7 @@ public class NametagsModule extends ClientModule {
       return candidates.size() <= limit ? candidates : candidates.subList(0, limit);
    }
 
-   private void renderTag(GuiGraphicsExtractor graphics, Minecraft mc, Camera camera, AbstractClientPlayer player, float partialTick) {
+   private void renderTag(GuiGraphics graphics, Minecraft mc, Camera camera, AbstractClientPlayer player, float partialTick) {
       Vec3 anchor = player.getPosition(partialTick).add(0.0, player.getBbHeight() + 0.15, 0.0);
       float[] screen = WorldLabel.project(mc, anchor, graphics.guiWidth(), graphics.guiHeight());
       if (screen != null) {
@@ -188,9 +188,9 @@ public class NametagsModule extends ClientModule {
          drawPanel(graphics, x, y, x + panelW, y + panelH, surface, chrome);
          int left = x + 4;
          int textY = y + 4;
-         graphics.text(font, name, left, textY, -1447442, guard);
+         graphics.drawString(font, name, left, textY, -1447442, guard);
          if (pingText != null) {
-            graphics.text(font, pingText, left + font.width(name) + 5, textY, pingColor, guard);
+            graphics.drawString(font, pingText, left + font.width(name) + 5, textY, pingColor, guard);
          }
 
          int rowY = y + 4 + 9 + 3;
@@ -218,7 +218,7 @@ public class NametagsModule extends ClientModule {
                cursor += 4;
             }
 
-            graphics.text(font, healthText, cursor, labelY, healthColor, guard);
+            graphics.drawString(font, healthText, cursor, labelY, healthColor, guard);
             cursor += healthW;
             placed = true;
          }
@@ -227,7 +227,7 @@ public class NametagsModule extends ClientModule {
             cursor += 4;
          }
 
-         graphics.text(font, distText, cursor, labelY, -6052949, guard);
+         graphics.drawString(font, distText, cursor, labelY, -6052949, guard);
          pose.popMatrix();
       }
    }
@@ -264,7 +264,7 @@ public class NametagsModule extends ClientModule {
    }
 
    private int drawIcons(
-      GuiGraphicsExtractor graphics, Font font, AbstractClientPlayer holder, List<ItemStack> stacks, int seedOffset, int x, int y, boolean counts, float chrome
+      GuiGraphics graphics, Font font, AbstractClientPlayer holder, List<ItemStack> stacks, int seedOffset, int x, int y, boolean counts, float chrome
    ) {
       for (int i = 0; i < stacks.size(); i++) {
          if (i > 0) {
@@ -278,7 +278,7 @@ public class NametagsModule extends ClientModule {
       return x;
    }
 
-   private void drawIcon(GuiGraphicsExtractor graphics, Font font, AbstractClientPlayer holder, ItemStack stack, int seed, int x, int y, boolean count, float chrome) {
+   private void drawIcon(GuiGraphics graphics, Font font, AbstractClientPlayer holder, ItemStack stack, int seed, int x, int y, boolean count, float chrome) {
       if (stack.isEmpty()) {
          graphics.fill(x + 2, y + 2, x + 10 - 2, y + 10 - 2, scaleAlpha(452984831, chrome));
       } else {
@@ -286,7 +286,7 @@ public class NametagsModule extends ClientModule {
          pose.pushMatrix();
          pose.translate(x, y);
          pose.scale(0.625F, 0.625F);
-         graphics.item(holder, stack, 0, 0, seed);
+         graphics.renderItem(holder, stack, 0, 0, seed);
          if (this.sDurability.get() && stack.isBarVisible()) {
             graphics.fill(2, 13, 15, 15, -16777216);
             graphics.fill(2, 13, 2 + stack.getBarWidth(), 14, 0xFF000000 | stack.getBarColor());
@@ -294,14 +294,14 @@ public class NametagsModule extends ClientModule {
 
          if (count && stack.getCount() > 1) {
             String text = String.valueOf(stack.getCount());
-            graphics.text(font, text, 17 - font.width(text), 9, -657929, true);
+            graphics.drawString(font, text, 17 - font.width(text), 9, -657929, true);
          }
 
          pose.popMatrix();
       }
    }
 
-   private void renderItemTag(GuiGraphicsExtractor graphics, Minecraft mc, Camera camera, ItemEntity item, float partialTick) {
+   private void renderItemTag(GuiGraphics graphics, Minecraft mc, Camera camera, ItemEntity item, float partialTick) {
       Vec3 anchor = item.getPosition(partialTick).add(0.0, 0.35, 0.0);
       float[] screen = WorldLabel.project(mc, anchor, graphics.guiWidth(), graphics.guiHeight());
       if (screen != null) {
@@ -321,16 +321,16 @@ public class NametagsModule extends ClientModule {
          pose.scale(scale, scale);
          int tx = -totalW / 2;
          int ty = -9 / 2;
-         graphics.text(font, itemName, tx, ty, -1447442, true);
+         graphics.drawString(font, itemName, tx, ty, -1447442, true);
          if (countText != null) {
-            graphics.text(font, countText, tx + nameW + 3, ty, -10742, true);
+            graphics.drawString(font, countText, tx + nameW + 3, ty, -10742, true);
          }
 
          pose.popMatrix();
       }
    }
 
-   private static void drawPanel(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, float surface, float chrome) {
+   private static void drawPanel(GuiGraphics g, int x1, int y1, int x2, int y2, float surface, float chrome) {
       drawR4Rect(g, x1 - 1, y1 + 1, x2 + 1, y2 + 2, scaleAlpha(385875968, chrome));
       drawR4Rect(g, x1, y1 + 1, x2, y2 + 1, scaleAlpha(771751936, chrome));
       drawR4Rect(g, x1, y1, x2, y2, Math.round(surface * 255.0F) << 24 | 1447965);
@@ -342,7 +342,7 @@ public class NametagsModule extends ClientModule {
       return alpha << 24 | argb & 16777215;
    }
 
-   private static void drawR4Rect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
+   private static void drawR4Rect(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
       if (color >>> 24 != 0) {
          g.fill(x1 + 4, y1, x2 - 4, y1 + 1, color);
          g.fill(x1 + 2, y1 + 1, x2 - 2, y1 + 2, color);
@@ -354,7 +354,7 @@ public class NametagsModule extends ClientModule {
       }
    }
 
-   private static void drawR4Border(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
+   private static void drawR4Border(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
       if (color >>> 24 != 0) {
          g.fill(x1 + 4, y1, x2 - 4, y1 + 1, color);
          g.fill(x1 + 4, y2 - 1, x2 - 4, y2, color);

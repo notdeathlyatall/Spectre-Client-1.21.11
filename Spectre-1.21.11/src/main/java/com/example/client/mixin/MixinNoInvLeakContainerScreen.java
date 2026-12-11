@@ -7,7 +7,7 @@ import net.spectre.client.module.impl.misc.NoInvLeakModule;
 import net.spectre.client.module.impl.misc.noinvleak.StreamOverlay;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -46,7 +46,7 @@ public abstract class MixinNoInvLeakContainerScreen {
    }
 
    @Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
-   private void spectre$noInvLeakTooltip(GuiGraphicsExtractor guiGraphics, int x, int y, CallbackInfo ci) {
+   private void spectre$noInvLeakTooltip(GuiGraphics guiGraphics, int x, int y, CallbackInfo ci) {
       if (NoInvLeakModule.hidesTooltips() && NoInvLeakModule.ownSlot(this.hoveredSlot)) {
          if (NoInvLeakModule.overlaying() && this.hoveredSlot.hasItem() && this.getMenu().getCarried().isEmpty()) {
             StreamOverlay.tooltip(this.hoveredSlot.getItem(), x, y);

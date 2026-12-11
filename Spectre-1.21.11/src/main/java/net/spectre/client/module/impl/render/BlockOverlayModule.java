@@ -142,7 +142,7 @@ public final class BlockOverlayModule extends ClientModule {
 
          if (this.box != null) {
             this.updateProgress(mc, dt, hit != null);
-            this.eye = mc.gameRenderer.mainCamera().position();
+            this.eye = mc.gameRenderer.getMainCamera().position();
             this.time = now % 3600000000000L / 1.0E9;
             this.draw();
          }

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.components.toasts.Toast.Visibility;
@@ -61,7 +61,7 @@ public class ChallengeToast implements Toast {
       if (!mc.isSameThread()) {
          mc.execute(() -> addOrUpdate(icon, one, many, message, sound));
       } else {
-         ToastManager toasts = mc.gui.toastManager();
+         ToastManager toasts = mc.getToastManager();
          ChallengeToast toast = toasts.getToast(ChallengeToast.class, one);
          if (toast == null) {
             toasts.addToast(new ChallengeToast(one, icon, Component.literal(one), message, sound));
@@ -121,12 +121,12 @@ public class ChallengeToast implements Toast {
    public void onFinishedRendering() {
       if (this.changed) {
          this.hiding = false;
-         Minecraft.getInstance().gui.toastManager().addToast(this);
+         Minecraft.getInstance().getToastManager().addToast(this);
       }
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long visibleFor) {
+   public void render(GuiGraphics graphics, Font font, long visibleFor) {
       int half = this.width / 2;
       drawBackground(graphics, 0, 0, half);
       drawBackground(graphics, 160 - (this.width - half), half, this.width - half);
@@ -136,23 +136,23 @@ public class ChallengeToast implements Toast {
          this.drawText(graphics, font, this.message, 18, -1);
       }
 
-      graphics.fakeItem(this.icon, 8, 8);
+      graphics.renderFakeItem(this.icon, 8, 8);
    }
 
-   private static void drawBackground(GuiGraphicsExtractor graphics, int u, int x, int w) {
+   private static void drawBackground(GuiGraphics graphics, int u, int x, int w) {
       graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 160, 32, u, 0, x, 0, w, 32);
    }
 
-   private void drawText(GuiGraphicsExtractor graphics, Font font, Component text, int y, int color) {
+   private void drawText(GuiGraphics graphics, Font font, Component text, int y, int color) {
       int room = this.width - 30 - 4;
       int textWidth = font.width(text);
       if (textWidth <= room) {
-         graphics.text(font, text, 30, y, color, false);
+         graphics.drawString(font, text, 30, y, color, false);
       } else {
          graphics.pose().pushMatrix();
          graphics.pose().translate(30.0F, y);
          graphics.pose().scale((float)room / textWidth, 1.0F);
-         graphics.text(font, text, 0, 0, color, false);
+         graphics.drawString(font, text, 0, 0, color, false);
          graphics.pose().popMatrix();
       }
    }

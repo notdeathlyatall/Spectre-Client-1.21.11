@@ -86,7 +86,7 @@ public final class MenuContext extends MenuFrame {
             case SINGLEPLAYER -> () -> new SelectWorldScreen(this.screen);
             case MULTIPLAYER -> () -> (Screen)(mc.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this.screen) : new SafetyScreen(this.screen));
             case REALMS -> () -> new RealmsMainScreen(this.screen);
-            case OPTIONS -> () -> new OptionsScreen(this.screen, mc.options, false);
+            case OPTIONS -> () -> new OptionsScreen(this.screen, mc.options);
             case LANGUAGE -> () -> new LanguageSelectScreen(this.screen, mc.options, mc.getLanguageManager());
             case ACCESSIBILITY -> () -> new AccessibilityOptionsScreen(this.screen, mc.options);
             case SPECTRE -> ImGuiScreen::new;
@@ -99,7 +99,7 @@ public final class MenuContext extends MenuFrame {
          } else if (action == MenuAction.MODS) {
             mc.execute(() -> Util.getPlatform().openPath(FabricLoader.getInstance().getGameDir().resolve("mods")));
          } else if (next != null) {
-            mc.schedule(() -> mc.gui.setScreen(next.get()));
+            mc.schedule(() -> mc.setScreen(next.get()));
          }
       }
    }

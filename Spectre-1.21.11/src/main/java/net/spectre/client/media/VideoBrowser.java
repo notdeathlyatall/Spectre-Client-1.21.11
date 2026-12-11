@@ -3,7 +3,7 @@ package net.spectre.client.media;
 import java.awt.Rectangle;
 import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicReference;
-import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.opengl.*;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.*;
@@ -33,7 +33,7 @@ final class VideoBrowser extends MCEFBrowserImpl {
         try{
             if(closed)return;
             if(texture==null||texture.getWidth(0)!=frame.width()||texture.getHeight(0)!=frame.height()){
-                releaseTexture();texture=RenderSystem.getDevice().createTexture("Spectre media",GpuTexture.USAGE_COPY_DST|GpuTexture.USAGE_TEXTURE_BINDING,GpuFormat.RGBA8_UNORM,frame.width(),frame.height(),1,1);
+                releaseTexture();texture=RenderSystem.getDevice().createTexture("Spectre media",GpuTexture.USAGE_COPY_DST|GpuTexture.USAGE_TEXTURE_BINDING,TextureFormat.RGBA8,frame.width(),frame.height(),1,1);
                 view=RenderSystem.getDevice().createTextureView(texture);
             }
             GlStateManager._bindTexture(((GlTexture)texture).glId());

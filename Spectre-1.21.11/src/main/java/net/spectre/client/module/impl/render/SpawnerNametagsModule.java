@@ -146,7 +146,7 @@ public final class SpawnerNametagsModule extends ClientModule implements HudOver
    @Override
    public void renderHudOverlay(ImDrawList dl, float screenW, float screenH) {
       Minecraft mc = Minecraft.getInstance();
-      if (!mc.gui.hud.isHidden()) {
+      if (!mc.options.hideGui) {
          List<SpawnerNametagsModule.Shown> shown = this.inRange(mc);
          int accent = WorldText.hudAccent();
 

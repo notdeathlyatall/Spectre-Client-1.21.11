@@ -19,7 +19,7 @@ public final class WorldLabel {
    }
 
    public static float[] project(Minecraft mc, Vec3 world, float screenW, float screenH) {
-      Camera camera = mc.gameRenderer.mainCamera();
+      Camera camera = mc.gameRenderer.getMainCamera();
       if (camera != null && camera.isInitialized() && TracerEngine.isInFront(camera, world)) {
          Vec3 ndc = mc.gameRenderer.projectPointToScreen(world);
          if (Double.isFinite(ndc.x) && Double.isFinite(ndc.y)) {

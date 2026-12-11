@@ -177,7 +177,7 @@ public final class MeleeAttacks {
             return false;
          } else {
             DamageSource source = attacker.level().damageSources().playerAttack(attacker);
-            if (blocks.bypassedBy().map(tag -> tag.contains(source.typeHolder())).orElse(false)) {
+            if (blocks.bypassedBy().map(tag -> source.is(tag)).orElse(false)) {
                return false;
             } else {
                Vec3 facing = target.calculateViewVector(0.0F, target.getYHeadRot());

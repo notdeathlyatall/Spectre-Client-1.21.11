@@ -30,7 +30,7 @@ public final class TracerEngine {
       Minecraft mc = Minecraft.getInstance();
       if (mc.player != null && mc.level != null) {
          if (mc.screen == null || mc.screen instanceof ChatScreen) {
-            Camera camera = mc.gameRenderer.mainCamera();
+            Camera camera = mc.gameRenderer.getMainCamera();
             if (camera != null && camera.isInitialized()) {
                viewProjection.set(projection).mul(viewRotation);
                Matrix4f inverse = viewProjection.invert(new Matrix4f());

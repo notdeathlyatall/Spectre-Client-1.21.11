@@ -62,7 +62,7 @@ public final class CustomFovModule extends ClientModule {
             mc.execute(CustomFovModule::scheduleTerrainUpdate);
          } else {
             if (mc.level != null && mc.levelRenderer != null) {
-               mc.levelRenderer.sectionOcclusionGraph().invalidate();
+               mc.levelRenderer.getSectionOcclusionGraph().invalidate();
             }
          }
       }

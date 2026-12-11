@@ -155,8 +155,8 @@ public final class SusChunkFinderModule extends ClientModule {
          int radius = mc.options.renderDistance().get() + 1;
          ChunkPos center = mc.player.chunkPosition();
 
-         for (int x = center.x() - radius; x <= center.x() + radius; x++) {
-            for (int z = center.z() - radius; z <= center.z() + radius; z++) {
+         for (int x = center.x - radius; x <= center.x + radius; x++) {
+            for (int z = center.z - radius; z <= center.z + radius; z++) {
                if (LevelUtil.isLoaded(mc.level, x, z)) {
                   this.enqueue(ChunkPos.asLong(x, z));
                }
@@ -178,7 +178,7 @@ public final class SusChunkFinderModule extends ClientModule {
       } else if (event.packet instanceof ClientboundLightUpdatePacket light && this.method.is("ANBS+ Scan")) {
          this.enqueue(ChunkPos.asLong(light.getX(), light.getZ()));
       } else if(event.packet instanceof net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket forget){
-         this.forgetChunk(ChunkPos.asLong(forget.pos().x(),forget.pos().z()));
+         this.forgetChunk(ChunkPos.asLong(forget.pos().x,forget.pos().z));
       } else {
          if(event.packet instanceof net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket block)blockChanged(block.getPos(),block.getBlockState());
          else if(event.packet instanceof net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket section)section.runUpdates(this::blockChanged);
@@ -334,7 +334,7 @@ public final class SusChunkFinderModule extends ClientModule {
       if (this.method.is("ANBS+ Scan")) {
          var hits=new ArrayList<BlockPos>();
          int cells=this.glow.scan(level,chunk,pos->{if(hits.size()<2048)hits.add(BlockPos.of(pos));});
-         long key=ChunkPos.asLong(chunk.getPos().x(),chunk.getPos().z());
+         long key=ChunkPos.asLong(chunk.getPos().x,chunk.getPos().z);
          if(hits.isEmpty())lightReports.remove(key);else lightReports.put(key,List.copyOf(hits));
          return new SusChunkFinderModule.ChunkScore(cells / 12, false);
       } else {
@@ -534,7 +534,7 @@ public final class SusChunkFinderModule extends ClientModule {
    @EventHandler
    public void onRender3D(Render3DEvent event) {
       var mc=Minecraft.getInstance();if(mc.level==null||mc.player==null)return;
-      var eye=mc.gameRenderer.mainCamera().position();var lines=FoglessLines.forFrame(event.partialTick);
+      var eye=mc.gameRenderer.getMainCamera().position();var lines=FoglessLines.forFrame(event.partialTick);
       for(var marker:markers){
          if(marker.bounds().distanceToSqr(eye)>objectRange.get()*objectRange.get())continue;
          if(event.frustum!=null&&!event.frustum.isVisible(marker.bounds()))continue;
@@ -546,8 +546,8 @@ public final class SusChunkFinderModule extends ClientModule {
    @EventHandler
    public void onRender2D(Render2DEvent event) {
       focused=null;var mc=Minecraft.getInstance();
-      if(mc.level==null||mc.player==null||mc.screen!=null||mc.gui.hud.isHidden()||!inspectPanel.get())return;
-      var camera=mc.gameRenderer.mainCamera();var f=camera.forwardVector();
+      if(mc.level==null||mc.player==null||mc.screen!=null||mc.options.hideGui||!inspectPanel.get())return;
+      var camera=mc.gameRenderer.getMainCamera();var f=camera.forwardVector();
       focused=SuspectObjects.focus(markers,camera.position(),new Vec3(f.x(),f.y(),f.z()),objectRange.get());
       if(focused!=null)SuspectPanel.draw(event.graphics,focused,c->objectColors.get(c).argb(),detailLimited);
    }

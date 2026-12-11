@@ -72,7 +72,7 @@ public final class SchematicPreview {
     public void beginPlacement(){
         if(!active()||CreativeBuilder.INSTANCE.running())return;
         placing=true;confirmed=false;visible=true;hasTarget=false;heightOffset=0;
-        Minecraft.getInstance().gui.setScreen(null);
+        Minecraft.getInstance().setScreen(null);
     }
     public void confirm(){if(active()&&hasTarget){placing=false;confirmed=true;}}
     private void rebuild(){
@@ -115,14 +115,14 @@ public final class SchematicPreview {
             case GLFW.GLFW_KEY_R -> {rotation=(rotation+1)%4;rebuild();}
             case GLFW.GLFW_KEY_PAGE_UP -> heightOffset++;
             case GLFW.GLFW_KEY_PAGE_DOWN -> heightOffset--;
-            case GLFW.GLFW_KEY_ESCAPE -> {placing=false;confirmed=false;net.spectre.client.gui.BuilderPanel.open();Minecraft.getInstance().gui.setScreen(new net.spectre.client.gui.ImGuiScreen());}
+            case GLFW.GLFW_KEY_ESCAPE -> {placing=false;confirmed=false;net.spectre.client.gui.BuilderPanel.open();Minecraft.getInstance().setScreen(new net.spectre.client.gui.ImGuiScreen());}
         }
     }
     private Vec3 offset(){return new Vec3(origin.x(),origin.y(),origin.z());}
     private void render(Render3DEvent event){
         drawn=0;limited=false;models.begin();
         var mc=Minecraft.getInstance();if(!active()||!visible||bounds==null||mc.player==null||placing&&!hasTarget)return;
-        Vec3 shift=offset(),eye=mc.gameRenderer.mainCamera().position();
+        Vec3 shift=offset(),eye=mc.gameRenderer.getMainCamera().position();
         Gizmos.cuboid(bounds.move(shift).inflate(.006),GizmoStyle.stroke(0xAD74E3DB,1.2F));
         var near=new ArrayList<Section>();
         for(var section:sections){var box=section.bounds.move(shift);if(box.getCenter().distanceToSqr(eye)<128*128&&(event.frustum==null||event.frustum.isVisible(box)))near.add(section);}
@@ -169,6 +169,6 @@ public final class SchematicPreview {
         String legend="Cyan: missing | Red: occupied | Finished blocks disappear"+(limited?" | Preview detail capped; move closer":"");
         int w=Math.max(mc.font.width(title),Math.max(mc.font.width(controls),mc.font.width(legend)))+20;
         int x=(g.guiWidth()-w)/2;g.fill(x,y-5,x+w,y+38,0xCF101923);
-        g.text(mc.font,title,x+10,y,0xFF8FE7DF,true);g.text(mc.font,controls,x+10,y+12,0xFFE5EAF0,true);g.text(mc.font,legend,x+10,y+24,0xFFAABCCB,true);
+        g.drawString(mc.font,title,x+10,y,0xFF8FE7DF,true);g.drawString(mc.font,controls,x+10,y+12,0xFFE5EAF0,true);g.drawString(mc.font,legend,x+10,y+24,0xFFAABCCB,true);
     }
 }

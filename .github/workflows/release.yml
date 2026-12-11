@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag, for example v0.9.1-mc26.2"
+        description: "Release tag, for example v0.9.1"
         required: true
-        default: "v0.9.1-mc26.2"
+        default: "v0.9.1"
   push:
     tags:
       - "v*"
@@ -21,7 +21,15 @@ jobs:
       - name: Check out the source
         uses: actions/checkout@v4
 
+      - name: Set up Java 21
+        id: java21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - name: Set up Java 25
+        id: java25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,13 +40,16 @@ jobs:
         with:
           gradle-version: "9.5.1"
 
-      - name: Build the mod
-        run: gradle :Spectre-26.2:build --no-daemon
+      - name: Build both game versions
+        run: >-
+          gradle :Spectre-26.2:build :Spectre-1.21.11:build --no-daemon
+          -Porg.gradle.java.installations.paths="${{ steps.java21.outputs.path }},${{ steps.java25.outputs.path }}"
 
       - name: Collect the JAR files
         run: |
           mkdir -p dist
           cp Spectre-26.2/build/libs/*.jar dist/
+          cp Spectre-1.21.11/build/libs/*.jar dist/
           cd dist
           sha256sum *.jar > SHA256SUMS.txt
           cat SHA256SUMS.txt

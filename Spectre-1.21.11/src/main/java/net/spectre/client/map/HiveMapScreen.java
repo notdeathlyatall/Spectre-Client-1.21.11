@@ -5,7 +5,7 @@ import imgui.flag.ImGuiWindowFlags;
 import imgui.flag.ImGuiCol;
 import imgui.flag.ImGuiStyleVar;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.spectre.client.imgui.ImGuiManager;
@@ -97,7 +97,7 @@ public final class HiveMapScreen extends Screen {
             ImGui.popStyleColor(3);ImGui.popStyleVar(3);
             if(font)ImGui.popFont();ClickGuiRenderer.removeTheme();
         }
-        if(action==1)Minecraft.getInstance().gui.setScreen(new ImGuiScreen());
+        if(action==1)Minecraft.getInstance().setScreen(new ImGuiScreen());
         else if(action==2)onClose();
     }
     private static int color(int argb){return GuiPalette.abgr(argb);}
@@ -145,7 +145,7 @@ public final class HiveMapScreen extends Screen {
         section("POSITION");
         muted(String.format(java.util.Locale.ROOT,"X %.0f   Z %.0f",camera.x,camera.z));
         muted("Center chunk: "+camera.chunkX()+", "+camera.chunkZ());
-        if(mc.player!=null)muted("Your chunk: "+mc.player.chunkPosition().x()+", "+mc.player.chunkPosition().z());
+        if(mc.player!=null)muted("Your chunk: "+mc.player.chunkPosition().x+", "+mc.player.chunkPosition().z);
         ImGui.spacing();muted("Loaded terrain only. Gaps are chunks your client has not received.");
         if(!atlas.error.isBlank())ImGui.textWrapped(atlas.error);
         if(!renderError.isBlank())ImGui.textWrapped(renderError);
@@ -176,8 +176,8 @@ public final class HiveMapScreen extends Screen {
                 var chunk=mc.player.chunkPosition();
                 for(int edge=0;edge<4;edge++){
                     int[] xs={0,16,16,0},zs={0,0,16,16};int next=(edge+1)%4;
-                    float[] a=project(chunk.x()*16.0+xs[edge],mc.player.getY(),chunk.z()*16.0+zs[edge],left,top,mw,mh);
-                    float[] b=project(chunk.x()*16.0+xs[next],mc.player.getY(),chunk.z()*16.0+zs[next],left,top,mw,mh);
+                    float[] a=project(chunk.x*16.0+xs[edge],mc.player.getY(),chunk.z*16.0+zs[edge],left,top,mw,mh);
+                    float[] b=project(chunk.x*16.0+xs[next],mc.player.getY(),chunk.z*16.0+zs[next],left,top,mw,mh);
                     dl.addLine(a[0],a[1],b[0],b[1],0xaa9fffe0,1.5f);
                 }
             }
@@ -189,8 +189,8 @@ public final class HiveMapScreen extends Screen {
         double rz=Math.sin(camera.yaw)*dx+Math.cos(camera.yaw)*dz;
         return new float[]{left+w*.5f+(float)(rx*camera.zoom),top+h*.5f-(float)((Math.cos(camera.pitch)*(y-camera.y)-Math.sin(camera.pitch)*rz)*camera.zoom)};
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics,int mx,int my,float delta){}
-    @Override public void extractBackground(GuiGraphicsExtractor graphics,int mx,int my,float delta){}
+    @Override public void render(GuiGraphics graphics,int mx,int my,float delta){}
+    @Override public void renderBackground(GuiGraphics graphics,int mx,int my,float delta){}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void removed(){if(closed)return;closed=true;ImGuiManager.getInstance().deactivate();atlas.close();gpu.close();}
 }

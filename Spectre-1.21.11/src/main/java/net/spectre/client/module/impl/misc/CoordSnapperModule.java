@@ -115,7 +115,7 @@ public final class CoordSnapperModule extends ClientModule {
       Vec3 origin;
       Vec3 direction;
       if (freecam != null && freecam.isEnabled()) {
-         Camera camera = mc.gameRenderer.mainCamera();
+         Camera camera = mc.gameRenderer.getMainCamera();
          origin = camera.position();
          direction = Vec3.directionFromRotation(camera.xRot(), camera.yRot());
       } else {

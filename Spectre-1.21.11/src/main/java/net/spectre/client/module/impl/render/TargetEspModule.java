@@ -128,7 +128,7 @@ public final class TargetEspModule extends ClientModule {
          if (this.current.entity != null || this.previous.entity != null) {
             this.palette.resolve(this.colorMode.get(), CosmeticAccent.argb(), this.mainColor.argb(), this.secondColor.argb());
             this.hit = this.colorMode.is("Manual") ? this.hitColor.argb() : this.palette.flash();
-            this.canvas.begin(mc.gameRenderer.mainCamera());
+            this.canvas.begin(mc.gameRenderer.getMainCamera());
             if (this.previous.entity != null) {
                this.draw(this.previous, true);
             }

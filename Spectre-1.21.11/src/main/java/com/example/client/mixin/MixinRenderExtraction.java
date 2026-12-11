@@ -1,20 +1,23 @@
 package com.example.client.mixin;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.extract.LevelExtractor;
-import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.spectre.client.util.TracerEngine;
 import net.spectre.client.util.ShaderOverlay;
 import net.spectre.client.event.impl.Render3DEvent;
+import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-@Mixin(LevelExtractor.class)
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@Mixin(LevelRenderer.class)
 public abstract class MixinRenderExtraction {
-    @ModifyArg(method="extract",at=@At(value="INVOKE",target="Lnet/minecraft/client/renderer/debug/DebugRenderer;emitGizmos(Lnet/minecraft/client/renderer/culling/Frustum;DDDF)V"),index=0)
-    private Frustum spectre$renderEvents(Frustum frustum){
-        var mc=Minecraft.getInstance();var state=mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
-        TracerEngine.beginFrame(state.viewRotationMatrix,state.projectionMatrix);
+    @Inject(method="renderLevel",at=@At("HEAD"))
+    private void spectre$renderEvents(CallbackInfo ci){
+        var mc=Minecraft.getInstance();
+        Matrix4f viewRotation=new Matrix4f().rotation(mc.gameRenderer.getMainCamera().rotation());
+        Matrix4f projection=mc.gameRenderer.getProjectionMatrix(mc.options.fov().get());
+        TracerEngine.beginFrame(viewRotation,projection);
+        var frustum=((AccessorLevelRenderer)mc.levelRenderer).spectre$capturedFrustum();
         try(var capture=ShaderOverlay.capture()){Render3DEvent.dispatch(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false),frustum);}
-        return frustum;
     }
 }

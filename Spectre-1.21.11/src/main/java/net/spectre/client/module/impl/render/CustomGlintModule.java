@@ -16,7 +16,6 @@ import net.spectre.client.module.setting.NumberSetting;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -37,8 +36,8 @@ public final class CustomGlintModule extends ClientModule {
    private final NumberSetting intensity = this.addSetting("intensity", new NumberSetting("Intensity", 1.0F, 0.05F, 1.0F).step(0.05F));
    private final NumberSetting speed = this.addSetting("speed", new NumberSetting("Speed", 1.0F, 0.1F, 4.0F).step(0.1F));
    private final NumberSetting patternSize = this.addSetting("pattern-size", new NumberSetting("Pattern Size", 1.0F, 0.25F, 4.0F).step(0.25F));
-   private final CustomGlintModule.GlintTexture items = new CustomGlintModule.GlintTexture(ItemFeatureRenderer.ENCHANTED_GLINT_ITEM);
-   private final CustomGlintModule.GlintTexture armor = new CustomGlintModule.GlintTexture(ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR);
+   private final CustomGlintModule.GlintTexture items = new CustomGlintModule.GlintTexture(Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png"));
+   private final CustomGlintModule.GlintTexture armor = new CustomGlintModule.GlintTexture(Identifier.withDefaultNamespace("textures/misc/enchanted_glint_armor.png"));
    private double glintClock = Double.NaN;
    private long glintClockReal;
 
@@ -88,7 +87,7 @@ public final class CustomGlintModule extends ClientModule {
 
    private void refresh() {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.level != null && mc.gui.overlay() == null && RenderSystem.tryGetDevice() != null) {
+      if (mc.level != null && mc.getOverlay() == null && RenderSystem.tryGetDevice() != null) {
          int itemRgb = this.colorMode.is("Accent") ? CosmeticAccent.argb() & 16777215 : this.itemColor.rgb();
          int armorRgb = this.colorMode.is("Custom") && this.separateArmor.get() ? this.armorColor.rgb() : itemRgb;
          float strength = this.intensity.get();

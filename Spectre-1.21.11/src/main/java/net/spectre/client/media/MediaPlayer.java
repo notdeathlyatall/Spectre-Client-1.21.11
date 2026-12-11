@@ -5,12 +5,14 @@ import java.util.Locale;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.render.TextureSetup;
+import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import org.joml.Matrix3x2f;
+import net.minecraft.resources.Identifier;
 
 /** One browser per client, created only by opening Media Player. */
 public final class MediaPlayer {
@@ -19,9 +21,16 @@ public final class MediaPlayer {
     private static boolean opening,pinned;
     private static int pixelWidth,pixelHeight;
     private static String error;
+    private static final Identifier MEDIA_TEXTURE=Identifier.fromNamespaceAndPath("spectre","media_browser");
+    /** Exposes the browser's live GPU texture to the GUI blitter. */
+    private static final AbstractTexture MEDIA_WRAPPER=new AbstractTexture(){
+        @Override public GpuTexture getTexture(){var b=browser;return b==null?null:b.getTexture();}
+        @Override public GpuTextureView getTextureView(){var b=browser;return b==null?null:b.getTextureView();}
+        @Override public GpuSampler getSampler(){return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);}
+    };
     private MediaPlayer(){}
     public static void register(){ClientLifecycleEvents.CLIENT_STOPPING.register(mc->{stop();MediaRuntime.shutdown();});}
-    public static void open(){Minecraft.getInstance().gui.setScreen(new MediaScreen(Minecraft.getInstance().screen));}
+    public static void open(){Minecraft.getInstance().setScreen(new MediaScreen(Minecraft.getInstance().screen));}
     public static String url(){return browser==null?requested:browser.getCefBrowser().getURL();}
     public static String normalize(String input){
         String value=input.strip();if(!value.contains("://"))value="https://"+value;
@@ -49,24 +58,24 @@ public final class MediaPlayer {
     public static void stop(){pinned=false;if(browser!=null){browser.close();browser=null;}pixelWidth=0;pixelHeight=0;}
     static void screenClosed(){if(browser!=null)browser.setFocus(false);if(!pinned)stop();}
     static void resume(){pinned=false;ensure();}
-    public static void draw(GuiGraphicsExtractor g,int x,int y,int w,int h){
+    public static void draw(GuiGraphics g,int x,int y,int w,int h){
         if(browser==null)return;
         int pw=Math.min(1280,Math.max(320,w*2)),ph=Math.min(720,Math.max(200,h*2));
         if(pw!=pixelWidth||ph!=pixelHeight){pixelWidth=pw;pixelHeight=ph;browser.resize(pw,ph);}
-        browser.upload();var view=browser.getTextureView();if(view==null)return;
-        g.guiRenderState.addGuiElement(new BlitRenderState(RenderPipelines.GUI_TEXTURED,
-            TextureSetup.singleTexture(view,RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)),
-            new Matrix3x2f(g.pose()),x,y,x+w,y+h,0,1,0,1,-1,g.scissorStack.peek()));
+        browser.upload();if(browser.getTextureView()==null)return;
+        var textures=Minecraft.getInstance().getTextureManager();
+        if(textures.getTexture(MEDIA_TEXTURE)==null)textures.register(MEDIA_TEXTURE,MEDIA_WRAPPER);
+        g.blit(RenderPipelines.GUI_TEXTURED,MEDIA_TEXTURE,x,y,0F,0F,w,h,w,h);
     }
-    public static void extractPinned(GuiGraphicsExtractor g){
+    public static void extractPinned(GuiGraphics g){
         var mc=Minecraft.getInstance();
         if(!pinned||browser==null)return;
         if(mc.level==null||mc.player==null){stop();return;}
-        if(mc.screen!=null||mc.gui.hud.isHidden())return;
+        if(mc.screen!=null||mc.options.hideGui)return;
         int sw=mc.getWindow().getGuiScaledWidth(),sh=mc.getWindow().getGuiScaledHeight();
         if(sw<380||sh<270)return;
         int w=Math.min(420,sw-24),h=Math.max(200,w*9/16),x=sw-w-12,y=sh-h-38;
         g.nextStratum();g.fill(x-2,y-17,x+w+2,y+h+2,0xFF101823);
-        g.text(mc.font,"Media Player · reopen from Spectre",x+5,y-12,0xFF56DCCB,false);draw(g,x,y,w,h);
+        g.drawString(mc.font,"Media Player · reopen from Spectre",x+5,y-12,0xFF56DCCB,false);draw(g,x,y,w,h);
     }
 }

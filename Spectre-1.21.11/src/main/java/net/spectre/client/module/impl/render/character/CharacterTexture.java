@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.textures.TextureFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 final class CharacterTexture extends AbstractTexture {
    CharacterTexture(String label, int width, int height, int[][] mips) {
       GpuDevice device = RenderSystem.getDevice();
-      this.texture = device.createTexture(() -> label, 5, GpuFormat.RGBA8_UNORM, width, height, 1, mips.length);
+      this.texture = device.createTexture(() -> label, 5, TextureFormat.RGBA8, width, height, 1, mips.length);
       this.textureView = device.createTextureView(this.texture);
       CommandEncoder encoder = device.createCommandEncoder();
       int w = width;
@@ -30,7 +30,7 @@ final class CharacterTexture extends AbstractTexture {
                }
             }
 
-            encoder.writeToTexture(this.texture, image, level, 0, 0, 0);
+            encoder.writeToTexture(this.texture, image, level, 0, 0, 0, image.getWidth(), image.getHeight(), 0, 0);
          }
 
          w = Math.max(1, w / 2);

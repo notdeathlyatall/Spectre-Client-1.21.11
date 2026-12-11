@@ -142,7 +142,7 @@ public final class ShaderEspModule extends ClientModule {
 
          if (ShaderEspPass.paint(camera, viewRotation, projection, this.picked, this.tints, drawn, this.pickedFrame)) {
             long now = System.nanoTime();
-            float scale = Math.max(1.0F, Minecraft.getInstance().gameRenderer.mainRenderTarget().height / 1080.0F);
+            float scale = Math.max(1.0F, Minecraft.getInstance().getMainRenderTarget().height / 1080.0F);
             float phase = (float)(now % 5200000000L / 5.2E9);
             ShaderEspPass.compose(
                this.stroke.get() * scale,
@@ -187,7 +187,7 @@ public final class ShaderEspModule extends ClientModule {
       ClientLevel world = mc.level;
       LocalPlayer self = mc.player;
       if (world != null && self != null) {
-         Camera camera = mc.gameRenderer.mainCamera();
+         Camera camera = mc.gameRenderer.getMainCamera();
          Vec3 eye = camera.position();
          Entity viewer = camera.isDetached() ? null : mc.getCameraEntity();
          double reachSq = (double)this.distance.get() * this.distance.get();

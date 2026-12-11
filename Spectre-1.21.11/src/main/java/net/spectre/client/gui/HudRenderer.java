@@ -413,7 +413,7 @@ public final class HudRenderer {
                this.layout.updateBounds(radar.id, radarSize, radarSize, screenW, screenH);
                HudRenderer.HotkeyPlan hotkeyPlan = this.planHotkeys(hotkeys, editMode, dt);
                this.layout.updateBounds(hotkeys.id, hotkeyPlan.width(), hotkeyPlan.height(), screenW, screenH);
-               boolean combatHud = this.hudModule.isEnabled() && !client.gui.hud.isHidden();
+               boolean combatHud = this.hudModule.isEnabled() && !client.options.hideGui;
                boolean targetWanted = combatHud && target.visible && this.hudModule.targetCard();
                boolean armorWanted = combatHud && armor.visible && this.hudModule.armorStatus();
                boolean cooldownWanted = combatHud && cooldowns.visible && this.hudModule.itemCooldowns();
@@ -637,7 +637,7 @@ public final class HudRenderer {
    }
 
    private static boolean gameHidesHud(Minecraft client) {
-      return client.gui.hud.isHidden() || client.debugEntries.isOverlayVisible();
+      return client.options.hideGui || client.debugEntries.isOverlayVisible();
    }
 
    private static boolean computeHudOverlays() {
@@ -1240,13 +1240,13 @@ public final class HudRenderer {
    }
 
    private static float toastClearance(Minecraft client, HudLayoutStore.HudElementState state) {
-      if (state.anchorX == 2 && !state.anchorBottom && !client.gui.hud.isHidden()) {
+      if (state.anchorX == 2 && !state.anchorBottom && !client.options.hideGui) {
          Window window = client.getWindow();
          int gui = window.getGuiScale();
          int guiW = window.getGuiScaledWidth();
          float bottom = 0.0F;
 
-         for (Object entry : ((AccessorHudToastManager)client.gui.toastManager()).spectre$hudVisibleToasts()) {
+         for (Object entry : ((AccessorHudToastManager)client.getToastManager()).spectre$hudVisibleToasts()) {
             AccessorHudToastInstance instance = (AccessorHudToastInstance)entry;
             Toast toast = instance.spectre$hudToast();
             float shown = instance.spectre$hudVisibility() == Visibility.HIDE ? instance.spectre$hudVisiblePortion() : 1.0F;

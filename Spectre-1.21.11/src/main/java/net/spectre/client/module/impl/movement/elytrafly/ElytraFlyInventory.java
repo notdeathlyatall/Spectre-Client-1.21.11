@@ -85,10 +85,10 @@ public final class ElytraFlyInventory {
       if (gameMode != null && fromId != -1 && toId != -1) {
          AbstractContainerMenu menu = player.containerMenu;
          boolean hadEmptyCursor = menu.getCarried().isEmpty();
-         gameMode.handleClickType(menu.containerId, fromId, 0, ClickType.PICKUP, player);
-         gameMode.handleClickType(menu.containerId, toId, 0, ClickType.PICKUP, player);
+         gameMode.handleInventoryMouseClick(menu.containerId, fromId, 0, ClickType.PICKUP, player);
+         gameMode.handleInventoryMouseClick(menu.containerId, toId, 0, ClickType.PICKUP, player);
          if (hadEmptyCursor && !menu.getCarried().isEmpty()) {
-            gameMode.handleClickType(menu.containerId, fromId, 0, ClickType.PICKUP, player);
+            gameMode.handleInventoryMouseClick(menu.containerId, fromId, 0, ClickType.PICKUP, player);
          }
       }
    }

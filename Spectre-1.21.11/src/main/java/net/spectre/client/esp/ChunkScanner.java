@@ -41,7 +41,7 @@ public final class ChunkScanner {
    }
 
    public static void init() {
-      ClientChunkEvents.CHUNK_LOAD.register((Load)(level, chunk) -> enqueue(chunk.getPos().pack()));
+      ClientChunkEvents.CHUNK_LOAD.register((Load)(level, chunk) -> enqueue(chunk.getPos().toLong()));
       ClientTickEvents.END_CLIENT_TICK.register(ChunkScanner::tick);
       BlockUpdateEvent.TYPE.listen(OWNER, ChunkScanner::onBlockUpdate);
       PacketReceiveNettyEvent.TYPE.listen(OWNER, event -> {
@@ -180,7 +180,7 @@ public final class ChunkScanner {
          }
       }
 
-      long chunkKey = chunk.getPos().pack();
+      long chunkKey = chunk.getPos().toLong();
       MutableBlockPos probe = new MutableBlockPos();
 
       for (ChunkScanner.Consumer consumerxx : snapshot) {

@@ -3,8 +3,8 @@ package net.spectre.client.map;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.builders.UVPair;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -42,12 +42,12 @@ public final class AtlasModels {
     private void prepare(String canonical,BlockState state) {
         Minecraft mc=Minecraft.getInstance();
         String[] split={BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()};
-        List<BlockStateModelPart> parts=new ArrayList<>();
-        mc.getModelManager().getBlockStateModelSet().get(state).collectParts(RandomSource.create(42),parts);
+        List<BlockModelPart> parts=new ArrayList<>();
+        mc.getModelManager().getBlockModelShaper().getBlockModel(state).collectParts(RandomSource.create(42),parts);
         List<Quad> quads=new ArrayList<>();
-        for(BlockStateModelPart part:parts) {
+        for(BlockModelPart part:parts) {
             for(int d=-1;d<6;d++)for(BakedQuad q:part.getQuads(d<0?null:DIRECTIONS[d])) {
-                var sprite=q.materialInfo().sprite();
+                var sprite=q.sprite();
                 float[] xyz=new float[12],uv=new float[8];
                 for(int i=0;i<4;i++) {
                     var p=q.position(i);xyz[i*3]=p.x();xyz[i*3+1]=p.y();xyz[i*3+2]=p.z();
@@ -55,13 +55,13 @@ public final class AtlasModels {
                     uv[i*2+1]=(UVPair.unpackV(q.packedUV(i))-sprite.getV0())/(sprite.getV1()-sprite.getV0());
                 }
                 int tint=0xffffff;
-                if(q.materialInfo().isTinted()) {
+                if(q.isTinted()) {
                     // Biomes are not captured yet: explicit neutral temperate tint.
                     tint=split[0].equals("minecraft:water")?0x619fd4:canonical.contains("spruce")?0x619961:
                         canonical.contains("birch")?0x80a755:canonical.contains("redstone")?0xb82c20:0x86b85b;
                 }
                 float shade=switch(q.direction()){case UP->1f;case DOWN->.50f;case EAST->.84f;case WEST->.69f;case SOUTH->.77f;case NORTH->.91f;};
-                quads.add(new Quad(xyz,uv,texture(sprite.contents().name()),tint,q.materialInfo().shade()?shade:1,d));
+                quads.add(new Quad(xyz,uv,texture(sprite.contents().name()),tint,q.shade()?shade:1,d));
             }
         }
         if(quads.isEmpty()&&(canonical.contains("minecraft:water")||canonical.contains("minecraft:lava"))) {

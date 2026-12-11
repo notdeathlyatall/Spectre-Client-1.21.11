@@ -160,7 +160,7 @@ public final class RelicParticlesModule extends ClientModule {
          this.swarm.trim(this.limit.getInt());
          this.swarm.step(dt);
          if (this.swarm.count() != 0) {
-            this.canvas.begin(mc.gameRenderer.mainCamera());
+            this.canvas.begin(mc.gameRenderer.getMainCamera());
             this.swarm.draw(this.canvas, 1.0F, this.halo.get());
             this.canvas.submit(false);
          }

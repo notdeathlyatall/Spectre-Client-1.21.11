@@ -18,6 +18,6 @@ public final class WornCharacter {
       this.model = model;
       this.solid = RenderTypes.entitySolid(texture);
       this.decal = RenderTypes.entityTranslucent(texture);
-      this.ghost = RenderTypes.entityTranslucentCullItemTarget(texture);
+      this.ghost = RenderTypes.itemEntityTranslucentCull(texture);
    }
 }

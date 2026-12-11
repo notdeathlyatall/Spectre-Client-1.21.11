@@ -8,7 +8,7 @@ import net.spectre.client.config.ThemeStore;
 import net.spectre.client.imgui.ImGuiManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -39,9 +39,9 @@ public final class ImGuiScreen extends Screen {
    }
 
    @Override
-   public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+   public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
       if (ThemeStore.get().menuBlur.get()) {
-         super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+         super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
       }
    }
 
@@ -51,7 +51,7 @@ public final class ImGuiScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tickDelta) {
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float tickDelta) {
    }
 
    @Override

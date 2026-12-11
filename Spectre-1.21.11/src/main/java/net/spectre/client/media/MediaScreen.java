@@ -1,6 +1,6 @@
 package net.spectre.client.media;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,21 +22,21 @@ public final class MediaScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Go"),b->navigate()).bounds(width-66,48,54,20).build());
         addRenderableWidget(Button.builder(Component.literal("YouTube"),b->navigate("https://www.youtube.com/")).bounds(12,20,78,20).build());
         addRenderableWidget(Button.builder(Component.literal("SoundCloud"),b->navigate("https://soundcloud.com/")).bounds(96,20,92,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Pin & play"),b->{MediaPlayer.pin();minecraft.gui.setScreen(null);}).bounds(width-178,20,90,20).build());
+        addRenderableWidget(Button.builder(Component.literal("Pin & play"),b->{MediaPlayer.pin();minecraft.setScreen(null);}).bounds(width-178,20,90,20).build());
         addRenderableWidget(Button.builder(Component.literal("Close"),b->onClose()).bounds(width-82,20,70,20).build());
         MediaPlayer.resume();
     }
     private void navigate(){navigate(address.getValue());}
     private void navigate(String url){try{MediaPlayer.load(url);address.setValue(url);message=null;}catch(IllegalArgumentException bad){message=bad.getMessage();}}
-    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float tick){g.fill(0,0,width,height,0xF008101A);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float tick){
+    @Override public void renderBackground(GuiGraphics g,int mx,int my,float tick){g.fill(0,0,width,height,0xF008101A);}
+    @Override public void render(GuiGraphics g,int mx,int my,float tick){
         if(!address.isFocused()&&MediaPlayer.browser()!=null&&!MediaPlayer.url().equals("about:blank"))address.setValue(MediaPlayer.url());
         VanillaUi.rounded(g,left-2,top-2,viewW+4,viewH+4,4,0xFF293C4D);
         g.fill(left,top,left+viewW,top+viewH,0xFF101823);
-        if(MediaPlayer.browser()==null)g.text(font,MediaPlayer.status(),left+12,top+20,0xFFCDD8E5,false);
+        if(MediaPlayer.browser()==null)g.drawString(font,MediaPlayer.status(),left+12,top+20,0xFFCDD8E5,false);
         else{MediaPlayer.draw(g,left,top,viewW,viewH);if(inside(mx,my))g.requestCursor(MediaPlayer.browser().getCursorType());}
-        if(message!=null)g.text(font,message,12,height-14,0xFFFF9C9C,false);
-        super.extractRenderState(g,mx,my,tick);
+        if(message!=null)g.drawString(font,message,12,height-14,0xFFFF9C9C,false);
+        super.render(g,mx,my,tick);
     }
     private boolean inside(double x,double y){return x>=left&&x<left+viewW&&y>=top&&y<top+viewH;}
     private MouseButtonEvent translate(MouseButtonEvent e){return new MouseButtonEvent(MediaPlayer.pixelX(e.x()-left,viewW),MediaPlayer.pixelY(e.y()-top,viewH),e.buttonInfo());}
@@ -57,7 +57,7 @@ public final class MediaScreen extends Screen {
     }
     @Override public boolean keyReleased(KeyEvent e){if(browserFocus&&MediaPlayer.browser()!=null){MediaPlayer.browser().onKeyReleased(e);return true;}return super.keyReleased(e);}
     @Override public boolean charTyped(CharacterEvent e){if(browserFocus&&MediaPlayer.browser()!=null){MediaPlayer.browser().onCharTyped(e);return true;}return super.charTyped(e);}
-    @Override public void onClose(){MediaPlayer.stop();minecraft.gui.setScreen(parent);}
+    @Override public void onClose(){MediaPlayer.stop();minecraft.setScreen(parent);}
     @Override public void removed(){MediaPlayer.screenClosed();}
     @Override public boolean isPauseScreen(){return false;}
 }

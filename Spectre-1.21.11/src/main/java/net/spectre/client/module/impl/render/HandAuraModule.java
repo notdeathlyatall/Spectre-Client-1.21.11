@@ -66,7 +66,7 @@ public final class HandAuraModule extends ClientModule {
    public static void endCapture(boolean drawn) {
       if (HandAuraPass.end() && drawn) {
          HandAuraModule module = active;
-         float scale = Math.max(1.0F, Minecraft.getInstance().gameRenderer.mainRenderTarget().height / 1080.0F);
+         float scale = Math.max(1.0F, Minecraft.getInstance().getMainRenderTarget().height / 1080.0F);
          if (module == null) {
             HandAuraPass.compose(-1, 0.0F, 2.0F, 0.0F, 2.0F * scale, -1, 0.0F, 0.0F);
          } else {

@@ -12,6 +12,6 @@ public final class HiveMapModule extends ClientModule {
     @Override public boolean persistEnabled(){return false;}
     @Override public void onClick(){
         var mc=Minecraft.getInstance();
-        if(mc.level!=null&&mc.player!=null)mc.execute(()->mc.gui.setScreen(new HiveMapScreen()));
+        if(mc.level!=null&&mc.player!=null)mc.execute(()->mc.setScreen(new HiveMapScreen()));
     }
 }

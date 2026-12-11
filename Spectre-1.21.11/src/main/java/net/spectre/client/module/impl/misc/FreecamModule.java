@@ -294,20 +294,20 @@ public final class FreecamModule extends ClientModule {
          ClientChunkCache cache = mc.level.getChunkSource();
          ChunkPos camera = new ChunkPos(Mth.floor(this.pos.x) >> 4, Mth.floor(this.pos.z) >> 4);
          ChunkPos feet = mc.player.chunkPosition();
-         int span = Math.max(Math.abs(camera.x() - feet.x()), Math.abs(camera.z() - feet.z()));
+         int span = Math.max(Math.abs(camera.x - feet.x), Math.abs(camera.z - feet.z));
          int preference = Mth.clamp(this.chunkDistance.getInt(), 2, 32);
-         ChunkPos next = span > preference ? new ChunkPos(feet.x() + (camera.x() - feet.x()) / 2, feet.z() + (camera.z() - feet.z()) / 2) : camera;
+         ChunkPos next = span > preference ? new ChunkPos(feet.x + (camera.x - feet.x) / 2, feet.z + (camera.z - feet.z) / 2) : camera;
          int needed = Mth.clamp(Math.max(preference, span / 2 + 3), 2, 32);
          if (needed != this.radius) {
             cache.updateViewRadius(needed);
             this.radius = needed;
          }
 
-         if (this.focus == null || next.x() != this.focus.x() || next.z() != this.focus.z()) {
-            cache.updateViewCenter(next.x(), next.z());
+         if (this.focus == null || next.x != this.focus.x || next.z != this.focus.z) {
+            cache.updateViewCenter(next.x, next.z);
             this.focus = next;
             if (mc.levelRenderer != null) {
-               mc.levelRenderer.sectionOcclusionGraph().invalidate();
+               mc.levelRenderer.getSectionOcclusionGraph().invalidate();
             }
          }
       }
@@ -320,12 +320,12 @@ public final class FreecamModule extends ClientModule {
          ClientChunkCache cache = mc.level.getChunkSource();
          if (mc.player != null) {
             ChunkPos feet = mc.player.chunkPosition();
-            cache.updateViewCenter(feet.x(), feet.z());
+            cache.updateViewCenter(feet.x, feet.z);
          }
 
          cache.updateViewRadius(mc.options.getEffectiveRenderDistance());
          if (mc.levelRenderer != null) {
-            mc.levelRenderer.sectionOcclusionGraph().invalidate();
+            mc.levelRenderer.getSectionOcclusionGraph().invalidate();
          }
       }
    }

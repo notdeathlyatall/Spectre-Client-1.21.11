@@ -15,7 +15,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
 import java.nio.ByteBuffer;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
@@ -35,13 +34,13 @@ final class HandAuraPass {
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/hand_aura"))
       .withVertexShader("core/screenquad")
       .withFragmentShader(Identifier.fromNamespaceAndPath("spectre", "core/hand_aura"))
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("CaptureSampler").build())
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("HaloSampler").build())
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withUniform("HandAuraConfig", UniformType.UNIFORM_BUFFER).build())
-      .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(java.util.Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA), com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, 7))
+      .withSampler("CaptureSampler")
+      .withSampler("HaloSampler")
+      .withUniform("HandAuraConfig", UniformType.UNIFORM_BUFFER)
+      .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
       
-      .withDepthStencilState(java.util.Optional.empty())
-      .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+      
+      
       .build();
    private static final Supplier<String> PASS_LABEL = () -> "Spectre hand aura";
    private static final Supplier<String> CONFIG_LABEL = () -> "Spectre hand aura config";
@@ -60,9 +59,9 @@ final class HandAuraPass {
    static boolean begin() {
       if (!capturing && RenderSystem.outputColorTextureOverride == null && RenderSystem.outputDepthTextureOverride == null) {
          Minecraft mc = Minecraft.getInstance();
-         RenderTarget main = mc.gameRenderer.mainRenderTarget();
+         RenderTarget main = mc.getMainRenderTarget();
          if (mc.level != null
-            && !mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.isPanoramicMode
+            && !mc.gameRenderer.isPanoramicMode()
             && main.getColorTexture() != null
             && main.width > 0
             && main.height > 0
@@ -77,7 +76,7 @@ final class HandAuraPass {
                   hand.resize(main.width, main.height);
                }
 
-               device.createCommandEncoder().clearColorAndDepthTextures(hand.getColorTexture(), new org.joml.Vector4f(), hand.getDepthTexture(), 0.0);
+               device.createCommandEncoder().clearColorAndDepthTextures(hand.getColorTexture(), 0, hand.getDepthTexture(), 0.0);
                RenderSystem.outputColorTextureOverride = hand.getColorTextureView();
                RenderSystem.outputDepthTextureOverride = hand.getDepthTextureView();
                capturing = true;
@@ -103,7 +102,7 @@ final class HandAuraPass {
    }
 
    static void compose(int tintArgb, float aura, float reachPx, float rim, float rimPx, int sheenArgb, float sheen, float phase) {
-      RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+      RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
       CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
       GpuTextureView halo = aura > 0.0F ? blur.spread(encoder, hand.getColorTextureView(), hand.width, hand.height, reachPx) : hand.getColorTextureView();
       putColor(0, tintArgb, aura);
@@ -114,12 +113,12 @@ final class HandAuraPass {
       configData.putFloat(44, 0.0F);
       encoder.writeToBuffer(configSlice, configData);
 
-      try (RenderPass pass = encoder.createRenderPass(PASS_LABEL, main.getColorTextureView(), java.util.Optional.empty())) {
+      try (RenderPass pass = encoder.createRenderPass(PASS_LABEL, main.getColorTextureView(), java.util.OptionalInt.empty())) {
          pass.setPipeline(PIPELINE);
          pass.setUniform("HandAuraConfig", configSlice);
          pass.bindTexture("CaptureSampler", hand.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
          pass.bindTexture("HaloSampler", halo, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-         pass.draw(0, 3, 0, 1);
+         pass.draw(0, 3);
       }
    }
 
@@ -145,7 +144,7 @@ final class HandAuraPass {
    }
 
    private static void allocate(int width, int height) {
-      hand = new TextureTarget("Spectre hand aura", width, height, true, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      hand = new TextureTarget("Spectre hand aura", width, height, true);
       blur = new AuraBlur("Spectre hand aura");
       config = RenderSystem.getDevice().createBuffer(CONFIG_LABEL, 136, 48L);
       configSlice = config.slice();

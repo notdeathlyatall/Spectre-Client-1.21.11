@@ -1,7 +1,6 @@
 package com.example.client.mixin;
 
 import com.mojang.blaze3d.platform.Monitor;
-import com.mojang.blaze3d.platform.MonitorManager;
 import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
 import net.spectre.client.gui.BorderlessFullscreen;
@@ -22,9 +21,6 @@ public abstract class MixinBorderlessWindow implements BorderlessFullscreen.Swit
    @Shadow
    @Final
    private long handle;
-   @Shadow
-   @Final
-   private MonitorManager monitorManager;
    @Shadow
    private boolean fullscreen;
    @Shadow
@@ -51,7 +47,7 @@ public abstract class MixinBorderlessWindow implements BorderlessFullscreen.Swit
    @Inject(method = "setMode", at = @At("HEAD"), cancellable = true)
    private void spectre$setMode(CallbackInfo ci) {
       if (this.fullscreen && BorderlessFullscreen.wanted()) {
-         Monitor monitor = this.monitorManager.findBestMonitor((Window)(Object)this);
+         Monitor monitor = ((Window)(Object)this).findBestMonitor();
          if (monitor != null) {
             boolean exclusive = GLFW.glfwGetWindowMonitor(this.handle) != 0L;
             if (!exclusive && !this.spectre$borderless) {
@@ -61,13 +57,13 @@ public abstract class MixinBorderlessWindow implements BorderlessFullscreen.Swit
                this.windowedHeight = this.height;
             }
 
-            VideoMode mode = monitor.currentMode();
-            this.x = monitor.x();
-            this.y = monitor.y();
+            VideoMode mode = monitor.getCurrentMode();
+            int monitorX = monitor.getX();
+            int monitorY = monitor.getY();
             this.width = mode.getWidth();
             this.height = mode.getHeight();
             GLFW.glfwSetWindowAttrib(this.handle, 131077, 0);
-            GLFW.glfwSetWindowMonitor(this.handle, 0L, this.x, this.y, this.width, this.height, -1);
+            GLFW.glfwSetWindowMonitor(this.handle, 0L, monitorX, monitorY, this.width, this.height, -1);
             if (exclusive) {
                GLFW.glfwSetWindowAttrib(this.handle, 131077, 0);
             }

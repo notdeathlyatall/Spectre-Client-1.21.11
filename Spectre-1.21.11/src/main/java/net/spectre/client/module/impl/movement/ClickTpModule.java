@@ -58,7 +58,7 @@ public final class ClickTpModule extends ClientModule {
       if (player != null && level != null) {
          if (player.getInventory().getSelectedItem().getUseAnimation() == ItemUseAnimation.NONE) {
             if (mc.options.keyUse.isDown()) {
-               Camera camera = mc.gameRenderer.mainCamera();
+               Camera camera = mc.gameRenderer.getMainCamera();
                Vec3 cameraPos = camera.position();
                Vec3 direction = Vec3.directionFromRotation(camera.xRot(), camera.yRot());
                FreecamModule freecam = ModuleRegistry.get(FreecamModule.class);
@@ -66,7 +66,7 @@ public final class ClickTpModule extends ClientModule {
                HitResult crosshair = freecamOn ? pickFromCamera(player, level, cameraPos, direction) : mc.hitResult;
                if (crosshair != null) {
                   if (crosshair.getType() == Type.ENTITY
-                     && player.interactOn(((EntityHitResult)crosshair).getEntity(), InteractionHand.MAIN_HAND, crosshair.getLocation()) != InteractionResult.PASS) {
+                     && ((EntityHitResult)crosshair).getEntity().interactAt(player, crosshair.getLocation(), InteractionHand.MAIN_HAND) != InteractionResult.PASS) {
                      return;
                   }
 

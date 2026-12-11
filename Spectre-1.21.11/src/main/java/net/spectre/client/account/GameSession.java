@@ -52,13 +52,8 @@ public final class GameSession {
       game.spectre$setUserApiService(prepared.api());
       game.spectre$setUserPropertiesFuture(CompletableFuture.completedFuture(prepared.properties()));
       game.spectre$setProfileFuture(CompletableFuture.completedFuture(prepared.profile()));
-      var friends = this.mojangAuth(mc).createFriendsService(prepared.user().getAccessToken());
-      var updates = new net.minecraft.client.gui.screens.social.RemoteFriendListUpdateHandler(friends, mc);
-      var social = new PlayerSocialManager(mc, prepared.api(), friends, updates);
-      game.spectre$friendUpdates().close();
-      game.spectre$setFriendUpdates(updates);
+      var social = new PlayerSocialManager(mc, prepared.api());
       game.spectre$setPlayerSocialManager(social);
-      if (!prepared.offline() && social.isFriendListEnabled()) updates.start();
       game.spectre$setProfileKeyPairManager(
          prepared.offline()
             ? ProfileKeyPairManager.EMPTY_KEY_MANAGER

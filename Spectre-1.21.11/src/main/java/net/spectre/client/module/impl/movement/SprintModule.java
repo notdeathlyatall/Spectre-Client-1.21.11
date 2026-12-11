@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
@@ -62,7 +62,7 @@ public final class SprintModule extends ClientModule {
 
    private void onPacketSend(PacketSendEvent event) {
       if (this.unsprintOnHit.get()) {
-         if (event.packet instanceof ServerboundAttackPacket packet) {
+         if (event.packet instanceof ServerboundInteractPacket packet) {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc.player;
             ClientPacketListener connection = mc.getConnection();
@@ -76,7 +76,7 @@ public final class SprintModule extends ClientModule {
 
    public void onPacketSent(Packet<?> sent) {
       if (this.unsprintOnHit.get() && this.keepSprint.get()) {
-         if (sent instanceof ServerboundAttackPacket packet) {
+         if (sent instanceof ServerboundInteractPacket packet) {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc.player;
             ClientPacketListener connection = mc.getConnection();
@@ -131,7 +131,7 @@ public final class SprintModule extends ClientModule {
       return !this.isEnabled() || !this.keepSprint.get();
    }
 
-   private static boolean isAttack(ServerboundAttackPacket packet) { return true; }
+   private static boolean isAttack(ServerboundInteractPacket packet) { return true; }
 
    private static boolean isWTapTapping() {
       WTapRecodeModule wTap = ModuleRegistry.get(WTapRecodeModule.class);

@@ -5,7 +5,7 @@ import net.spectre.client.imgui.ImGuiManager;
 import net.spectre.client.module.impl.client.SpectreZeroModule;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -44,11 +44,11 @@ public final class SpectreTitleScreen extends TitleScreen {
    }
 
    @Override
-   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 
    }
 

@@ -12,10 +12,10 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.PerspectiveProjectionMatrixBuffer;
 
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.SimpleGizmoCollector;
 import net.minecraft.gizmos.Gizmos.TemporaryCollection;
@@ -29,7 +29,7 @@ import org.joml.Quaternionf;
 public final class ShaderOverlay {
    private static final MethodHandle SHADER_PACK_IN_USE = irisProbe();
    private static final SimpleGizmoCollector COLLECTOR = new SimpleGizmoCollector();
-   private static ProjectionMatrixBuffer projectionBuffer;
+   private static PerspectiveProjectionMatrixBuffer projectionBuffer;
 
    private ShaderOverlay() {
    }
@@ -94,10 +94,9 @@ public final class ShaderOverlay {
             state.orientation = new Quaternionf(camera.rotation());
             Minecraft mc = Minecraft.getInstance();
             if (projectionBuffer == null) {
-               projectionBuffer = new ProjectionMatrixBuffer("spectre overlay");
+               projectionBuffer = new PerspectiveProjectionMatrixBuffer("spectre overlay");
             }
 
-            var submissions = new net.minecraft.client.renderer.SubmitNodeStorage();
             PoseStack poseStack = new PoseStack();
             Matrix4fStack modelView = RenderSystem.getModelViewStack();
             GpuBufferSlice previousFog = RenderSystem.getShaderFog();
@@ -107,17 +106,18 @@ public final class ShaderOverlay {
             modelView.mul(viewRotation);
 
             try {
+               var buffers = mc.renderBuffers().bufferSource();
                {
                   RenderSystem.setShaderFog(fog);
-                  standard.submit(submissions, state, false);
-                  mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);
+                  standard.render(poseStack, buffers, state, projection);
+                  buffers.endBatch();
                }
 
                {
-                  RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mc.gameRenderer.mainRenderTarget().getDepthTexture(), 0.0);
+                  RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mc.getMainRenderTarget().getDepthTexture(), 0.0);
                   RenderSystem.setShaderFog(onTopFog);
-                  onTop.submit(submissions, state, true);
-                  mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);
+                  onTop.render(poseStack, buffers, state, projection);
+                  buffers.endBatch();
                }
             } finally {
                modelView.popMatrix();

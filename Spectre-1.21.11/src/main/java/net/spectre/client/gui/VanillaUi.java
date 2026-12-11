@@ -2,7 +2,7 @@ package net.spectre.client.gui;
 
 import net.spectre.client.config.ThemeStore;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.screens.inventory.*;
 import com.example.client.mixin.AccessorAbstractContainerScreen;
@@ -53,25 +53,25 @@ public final class VanillaUi {
     public static boolean closingPass(){return closingPass;}
     public static boolean hasClosingVisual(){return closingScreen!=null;}
     /** Render-only afterimage. The removed screen is never ticked or given input. */
-    public static void extractClosing(GuiGraphicsExtractor g,float tick){
+    public static void extractClosing(GuiGraphics g,float tick){
         if(closingScreen==null)return;
         var mc=Minecraft.getInstance();
-        if(mc.screen!=null||mc.gui.overlay()!=null||mc.level!=closingLevel||mc.player!=closingPlayer||mc.player==null||mc.player.isDeadOrDying()
+        if(mc.screen!=null||mc.getOverlay()!=null||mc.level!=closingLevel||mc.player!=closingPlayer||mc.player==null||mc.player.isDeadOrDying()
             ||!ThemeStore.get().customVanillaUi.get()||closingScreen.width!=mc.getWindow().getGuiScaledWidth()||closingScreen.height!=mc.getWindow().getGuiScaledHeight()
             ||closingMotion.finishedClosing(System.nanoTime()/1_000_000,ThemeStore.get().animationSpeed.get())){
             closingScreen=null;closingMotion=null;closingLevel=null;closingPlayer=null;return;
         }
         closingPass=true;activeScreen=closingScreen;motion=closingMotion;
-        try{closingScreen.extractRenderStateWithTooltipAndSubtitles(g,-10000,-10000,tick);}
+        try{closingScreen.renderWithTooltipAndSubtitles(g,-10000,-10000,tick);}
         finally{closingPass=false;activeScreen=null;motion=null;buildRegions=java.util.List.of();}
     }
     public static boolean building(){return enabled()&&activeScreen instanceof AbstractContainerScreen<?> && motion!=null&&motion.building(frameTime,ThemeStore.get().animationSpeed.get());}
     public static boolean buildPass(){return buildPass;}
-    public static void stableBackdrop(GuiGraphicsExtractor g,int width,int height){
+    public static void stableBackdrop(GuiGraphics g,int width,int height){
         int a=Math.round(ThemeStore.get().backgroundDim.get()*255);
         g.fillGradient(0,0,width,height,alpha(surface(),a),alpha(card(),Math.min(210,a+45)));
     }
-    public static void build(GuiGraphicsExtractor g,Runnable extract){
+    public static void build(GuiGraphics g,Runnable extract){
         buildPass=true;
         try{
             for(var region:buildRegions){
@@ -90,7 +90,7 @@ public final class VanillaUi {
         int r=Math.round(((a>>16)&255)*(1-t)+((b>>16)&255)*t),g=Math.round(((a>>8)&255)*(1-t)+((b>>8)&255)*t),blue=Math.round((a&255)*(1-t)+(b&255)*t);
         return 0xff000000|(r<<16)|(g<<8)|blue;
     }
-    private static void button(GuiGraphicsExtractor g,int x,int y,int w,int h,boolean highlighted,boolean disabled,int opacity){
+    private static void button(GuiGraphics g,int x,int y,int w,int h,boolean highlighted,boolean disabled,int opacity){
         float t=hover(1,x,y,w,h,highlighted);
         float pulse=motion==null?0:motion.pulse(new UiMotion.Key(1,x,y,w,h),frameTime,ThemeStore.get().animationSpeed.get());
         int radius=Math.min(5,Math.round(ThemeStore.get().rounding.get()));
@@ -100,7 +100,7 @@ public final class VanillaUi {
         rounded(g,x+inset,y+inset,w-2*inset,h-2*inset,Math.max(0,radius-1),alpha(mix(card(),accent(),t*.11f+pulse*.16f),a));
         if(t>.01f)rounded(g,x+3,y+h-2,Math.round((w-6)*t),1,0,alpha(accent(),100));
     }
-    public static void slot(GuiGraphicsExtractor g,int x,int y,boolean hovered){
+    public static void slot(GuiGraphics g,int x,int y,boolean hovered){
         float t=hover(2,x,y,18,18,hovered);
         rounded(g,x,y,18,18,2,mix(0xff344355,accent(),t*.85f));
         rounded(g,x+1,y+1,16,16,1,mix(card(),accent(),t*.13f));
@@ -118,7 +118,7 @@ public final class VanillaUi {
     public static int surface(){return ThemeStore.get().panels.color.argbWithAlpha(255);}
     public static int card(){return ThemeStore.get().cards.color.argbWithAlpha(255);}
     public static int alpha(int rgb,int alpha){return (rgb&0xffffff)|(Math.clamp(alpha,0,255)<<24);}
-    public static void rounded(GuiGraphicsExtractor g,int x,int y,int w,int h,int radius,int color){
+    public static void rounded(GuiGraphics g,int x,int y,int w,int h,int radius,int color){
         if(w<=0||h<=0)return;
         int r=Math.clamp(radius,0,Math.min(w,h)/2);
         g.fill(x,y+r,x+w,y+h-r,color);
@@ -128,14 +128,14 @@ public final class VanillaUi {
             g.fill(x+inset,y+h-dy-1,x+w-inset,y+h-dy,color);
         }
     }
-    public static void panel(GuiGraphicsExtractor g,int x,int y,int w,int h,boolean selected,int opacity){
+    public static void panel(GuiGraphics g,int x,int y,int w,int h,boolean selected,int opacity){
         int r=Math.min(6,Math.round(ThemeStore.get().rounding.get()));
         if(w<=24 || h<=22)r=Math.min(r,2);
         rounded(g,x,y,w,h,r,alpha(selected?accent():0xff435064,opacity));
         rounded(g,x+1,y+1,w-2,h-2,Math.max(0,r-1),alpha(selected?surface():card(),opacity));
     }
     /** Replace the big vanilla texture plates, while leaving all small stateful artwork in place. */
-    public static boolean containerCanvas(GuiGraphicsExtractor g,Identifier texture,int drawnWidth,int drawnHeight){
+    public static boolean containerCanvas(GuiGraphics g,Identifier texture,int drawnWidth,int drawnHeight){
         var mc=Minecraft.getInstance();
         if(!enabled() || mc.player==null || !(renderScreen() instanceof AbstractContainerScreen<?> screen)
             || !texture.getNamespace().equals("minecraft") || !texture.getPath().startsWith("textures/gui/container/"))return false;
@@ -185,7 +185,7 @@ public final class VanillaUi {
         }
         return true;
     }
-    public static boolean auxiliaryCanvas(GuiGraphicsExtractor g,Identifier texture,int x,int y,int w,int h){
+    public static boolean auxiliaryCanvas(GuiGraphics g,Identifier texture,int x,int y,int w,int h){
         if(!enabled()||!texture.getNamespace().equals("minecraft"))return false;
         String path=texture.getPath();
         if((path.equals("textures/gui/recipe_book.png")||path.equals("textures/gui/book.png"))&&w>100&&h>100){
@@ -195,8 +195,8 @@ public final class VanillaUi {
         }
         return false;
     }
-    private static void plus(GuiGraphicsExtractor g,int x,int y){g.fill(x,y+3,x+9,y+5,alpha(accent(),150));g.fill(x+3,y,x+5,y+9,alpha(accent(),150));}
-    private static void arrow(GuiGraphicsExtractor g,int x,int y,int w,int h,int color){
+    private static void plus(GuiGraphics g,int x,int y){g.fill(x,y+3,x+9,y+5,alpha(accent(),150));g.fill(x+3,y,x+5,y+9,alpha(accent(),150));}
+    private static void arrow(GuiGraphics g,int x,int y,int w,int h,int color){
         g.fill(x,y+h/2-1,x+w-h/2,y+h/2+2,color);
         for(int i=0;i<h/2;i++)g.fill(x+w-h/2+i,y+i,x+w-h/2+i+1,y+h-i,color);
     }
@@ -219,7 +219,7 @@ public final class VanillaUi {
             default -> original;
         };
     }
-    public static boolean sprite(GuiGraphicsExtractor g,Identifier id,int x,int y,int w,int h,int color){
+    public static boolean sprite(GuiGraphics g,Identifier id,int x,int y,int w,int h,int color){
         if(!enabled() || !id.getNamespace().equals("minecraft"))return false;
         String p=id.getPath();int opacity=color>>>24;
         if(p.startsWith("widget/button") || p.startsWith("widget/text_field") || p.startsWith("widget/slider") || p.startsWith("widget/tab") || p.startsWith("container/anvil/text_field")){

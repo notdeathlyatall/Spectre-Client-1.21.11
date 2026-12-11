@@ -131,7 +131,7 @@ final class ScaffoldAccess {
     private boolean select(Minecraft mc){
         var inv=mc.player.getInventory();if(inv.getSelectedItem().is(Items.SCAFFOLDING))return true;
         for(int i=0;i<36;i++)if(inv.getItem(i).is(Items.SCAFFOLDING)){
-            if(i<9)inv.setSelectedSlot(i);else mc.gameMode.handleClickType(mc.player.inventoryMenu.containerId,i,inv.getSelectedSlot(),ClickType.SWAP,mc.player);
+            if(i<9)inv.setSelectedSlot(i);else mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId,i,inv.getSelectedSlot(),ClickType.SWAP,mc.player);
             wait=3;return false;
         }
         throw new IllegalStateException("Scaffolding is missing from inventory");

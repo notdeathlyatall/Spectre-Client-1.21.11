@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.14.10'
+    id 'fabric-loom' version '1.15.5'
 }
 version = '0.9.1+mc1.21.11'
 group = 'net.spectre'
@@ -18,7 +18,7 @@ dependencies {
     }
     implementation include('io.netty:netty-codec-socks:4.2.15.Final')
     implementation include('io.netty:netty-handler-proxy:4.2.15.Final')
-    implementation include('net.dimaskama:mcef-modern:0.3.3+mc1.21.11.jcef146.0.10')
+    modImplementation include('net.dimaskama:mcef-modern:0.3.3+mc1.21.11.jcef146.0.10')
     implementation 'me.friwi:jcef-api:jcef-d3de827+cef-146.0.10+g8219561+chromium-146.0.7680.179'
     implementation 'me.friwi:jcefmaven:146.0.10'
 }

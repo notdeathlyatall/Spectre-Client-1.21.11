@@ -18,13 +18,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Environment(EnvType.CLIENT)
 @Mixin(Minecraft.class)
 public interface AccessorAccountsMinecraft {
-   @Accessor("remoteFriendListUpdateHandler")
-   net.minecraft.client.gui.screens.social.RemoteFriendListUpdateHandler spectre$friendUpdates();
-
-   @Mutable
-   @Accessor("remoteFriendListUpdateHandler")
-   void spectre$setFriendUpdates(net.minecraft.client.gui.screens.social.RemoteFriendListUpdateHandler updates);
-
    @Mutable
    @Accessor("user")
    void spectre$setUser(User var1);

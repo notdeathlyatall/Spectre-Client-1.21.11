@@ -50,17 +50,114 @@ project defines its own `Vec3` and `Pos` records (for example in `Tralalero.java
 errors. Replace position accessors only where the value is
 `net.minecraft.world.phys.Vec3` / `Vec2`, file by file.
 
-## Remaining work — 1148 errors in 262 files
+## Area 3 — game logic / modules: done
+
+Goal of this pass: **zero errors in `module/impl`**. Result: 550 -> **0**.
+Total project errors: 1148 -> **224**.
+
+What changed (project `Spectre-1.21.11` only):
+
+| 26.2 | 1.21.11 |
+| --- | --- |
+| `.gui.hud.isHidden()` | `.options.hideGui` |
+| `.gui.hud.getChat()` / `.setTitle` / `.setTimes` | `.gui.getChat()` / `.setTitle` / `.setTimes` |
+| `.gui.overlay()` | `.getOverlay()` |
+| `.gui.toastManager()` | `.getToastManager()` |
+| `gameRenderer.mainRenderTarget()` | `getMainRenderTarget()` |
+| `handleClickType(...)` | `handleInventoryMouseClick(...)` |
+| `ServerboundAttackPacket` | `ServerboundInteractPacket` |
+| `gui.setScreen(x)` | `mc.setScreen(x)` |
+| `ChunkPos.pack()` / `pos.pack()` | `toLong()` |
+| `gameRenderer.gameRenderState().levelRenderState` | `gameRenderer.getLevelRenderState()` |
+| `renderer.state.level.*` | `renderer.state.*` |
+| `GpuFormat` | `textures.TextureFormat` (`RGBA8`, `DEPTH32`) |
+| `BindGroupLayout` / `ColorTargetState` | `withSampler` / `withUniform` / `withBlend` |
+| `ProjectionMatrixBuffer` | `PerspectiveProjectionMatrixBuffer` |
+| vertex binding + `PrimitiveTopology` | `withVertexFormat(formats, VertexFormat.Mode.X)` |
+| `RenderPass.createRenderPass(..., Optional.empty())` | `OptionalInt.empty()` |
+| `draw(0, 3, 0, 1)` / `drawIndexed(..., 5 args)` | `draw(0, 3)` / `drawIndexed(..., 4 args)` |
+| `TextureTarget(label, w, h, bool, format)` | `TextureTarget(label, w, h, bool)` |
+| `clearColorTexture(tex, Vector4f)` | `clearColorTexture(tex, int)` |
+| `writeToTexture(tex, img, mip, x, y, w, h)` | 10-arg `writeToTexture` |
+| `GpuBufferSlice.map(...)` | `encoder.mapBuffer(slice, ...)` |
+| `GuiGraphicsExtractor` | `GuiGraphics` (`text` -> `drawString`, `item` -> `renderItem`) |
+| `ItemFeatureRenderer.ENCHANTED_GLINT_*` | `Identifier.withDefaultNamespace("textures/misc/enchanted_glint_*_*.png")` |
+| `CardinalLighting` | `DimensionType.CardinalLightType` |
+| `levelExtractor.allChanged()` | `levelRenderer.allChanged()` |
+| `sectionOcclusionGraph()` | `getSectionOcclusionGraph()` |
+| `Screens.getWidgets(...)` | `Screens.getButtons(...)` (screen-api 3.1.7) |
+| `resource.v1.ResourceLoader` | `ResourceManagerHelper` + `SimpleSynchronousResourceReloadListener` |
+
+`FeatureRenderDispatcher` has a new constructor and `renderAllFeatures()` in 1.21.11
+(no `prepareFrame` / `executeOutline`). `SkyMesh` now gets the sky target through a
+new `AccessorLevelRenderer.spectre$skyRenderer()`.
+
+Warning repeated: do not replace `.x()` / `.y()` / `.z()` globally. `tools/fixsym.py`
+fixes only the exact compiler error lines; `tools/fixfield.py` repairs the earlier
+broken accessor rewrite against the 26.2 source.
+
+## Area 4 — mixins: done
+
+Goal of this pass: **zero errors in `com/example/client/mixin`**. Result: 98 -> **0**.
+Total project errors: 224 -> **122**.
+
+1.21.11 has no `Hud` class. The 26.2 extraction hooks (`extractCrosshair`,
+`extractRenderState`, `extractSlot`, ...) do not exist, so each mixin now points at
+the 1.21.11 `Gui` render method. The menu, font and loading screen code is untouched.
+
+| 26.2 mixin target | 1.21.11 target |
+| --- | --- |
+| `Hud.extractCrosshair` | `Gui.renderCrosshair` |
+| `Hud.extractRenderState` | `Gui.render` (tail) |
+| `Hud.extractEffects` | `Gui.renderEffects` |
+| `Hud.extractTextureOverlay` | `Gui.renderTextureOverlay` |
+| `Hud.extractPortalOverlay` | `Gui.renderPortalOverlay` |
+| `Hud.extractConfusionOverlay` | `Gui.renderConfusionOverlay` |
+| `Hud.extractSlot` | `Gui.renderSlot` |
+| `Hud.extractSelectedItemName` | `Gui.renderSelectedItemName` |
+| `Hud.extractItemHotbar` | `Gui.renderItemHotbar` |
+| `Gui.setScreen` (screen switch, title screen, key release) | `Minecraft.setScreen` |
+| `Gui.displayScoreboardSidebar` inner class fields | `GuiGraphics.drawString(...Z)` arguments |
+| `Camera.alignWithEntity` | `Camera.setup` |
+| `ClientClockManager.getTotalTicks` | `Level.getDayTime` |
+| `LightmapRenderStateExtractor.extract` | `LightTexture.updateLightTexture` + `calculateDarknessScale` |
+| `LevelExtractor.extract` | `LevelRenderer.renderLevel` head |
+| `GameRenderer.renderLevel` camera matrices | computed from `Camera.rotation()` and `GameRenderer.getProjectionMatrix(fov)` |
+| `Window.monitorManager.findBestMonitor` | `Window.findBestMonitor` |
+| `Monitor.currentMode/x/y` | `getCurrentMode/getX/getY` |
+| `FluidRenderer` | `LiquidBlockRenderer` |
+| `GuiMessage` in `multiplayer.chat` | `net.minecraft.client.GuiMessage` |
+| `RemoteFriendListUpdateHandler` accessors | removed; `PlayerSocialManager(Minecraft, UserApiService)` |
+
+Removed: `MixinModelBlockRenderer` (its `QuadInstance` class does not exist in
+1.21.11). Xray alpha still applies through the indigo terrain path and the liquid
+renderer. The vanilla `ModelBlockRenderer` path has no alpha hook yet.
+
+Behaviour notes for the in-game test:
+
+- Fullbright and Xray brightness now raise the gamma option for the lightmap update
+  only, then restore it. `hideBlindnessDarkness` zeroes the darkness scale.
+- Name Protect also masks every text line drawn in the scoreboard sidebar.
+- Trajectory and overlay matrices use the camera rotation and the FOV projection, so
+  sprint or spyglass FOV modifiers can shift them a little.
+- Account switch no longer restarts a friend-list update service, because 1.21.11 has
+  none.
+
+Mixin targets are checked by the compiler only for their classes, not for method
+existence. Each target above was checked with `javap` against the 1.21.11 jar, but a
+runtime start test is still needed.
+
+## Remaining work — 122 errors in 66 files
 
 | Area | Errors | Main cause |
 | --- | --- | --- |
-| Game logic / modules | 550 | `Vec3.x()`, `mc.gui.hud`, `handleClickType`, packet renames |
-| GUI | 170 | `GuiGraphicsExtractor` → `GuiGraphics`, `mc.gui.overlay()` |
-| Mixins | 166 | render-state classes, GPU API, moved methods |
-| Utilities | 114 | GPU API, `ChunkPos`, render helpers |
-| Map / builder | 78 | `GuiGraphicsExtractor`, `Vec3`, screen access |
-| Media | 44 | `Identifier`, mcef API |
-| Other | 26 | entrypoint, events, chat, account |
+| Game logic / modules | 0 | done |
+| Mixins | 0 | done |
+| GUI | 34 | toast and screen overrides |
+| Utilities | 22 | GPU API, render helpers |
+| Media | 22 | `GuiGraphics`, mcef API |
+| Map / builder | 40 | `GuiGraphics`, `Vec3`, screen access |
+| Other | 4 | entrypoint, chat |
 
 Top single causes:
 
@@ -76,23 +173,27 @@ Top single causes:
 - `Identifier` → `ResourceLocation`, `ServerboundAttackPacket` name, `Hud` type,
   `handleClickType`, Fabric `keymapping.v1` package.
 
-## Plan for the next sessions
+## Area 5 — GUI, render helpers, media, map and builder (done)
 
-1. **Game logic first** (550 errors). It is the largest and most mechanical part.
-   Fix `Vec3`, `mainCamera`, `hud`, click types, packets. Check after each package.
-2. **GUI** (170). Replace `GuiGraphicsExtractor` with `GuiGraphics` and port the
-   render-state extraction calls. Keep the Spectre look and layout exactly as is.
-3. **Mixins** (166). Re-point every mixin target at 1.21.11 methods. Re-check the
-   indigo plugin and the access widener. This is where the game can crash at start,
-   so each mixin needs a runtime test.
-4. **GPU layer and shaders**. Port the custom shaders and render helpers.
-5. **Media, map, builder** (122).
-6. **In-game test**: title screen, Join Server, loading fade, font, containers,
-   HUD, modules, SpectreZero, account switch, multiplayer.
-7. Only then tag a release. The release workflow already exists.
+1. ~~**Game logic**~~ — 0 errors in `module/impl` (Area 3).
+2. ~~**GUI**~~ — `GuiGraphicsExtractor` → `GuiGraphics.render/renderBackground`,
+   `OptionsScreen(screen, options)`, `SpawnEggItem.byId(type)`, `Toast.render`.
+   Menu, font and loading screen keep their layout; only hook names changed.
+3. ~~**Mixins**~~ — 0 errors (Area 4). Every target still needs a runtime start test.
+4. ~~**GPU layer and shaders**~~ — `FeatureRenderDispatcher` is built per draw with
+   its own `SubmitNodeStorage`; `ItemIcons` reuses the GUI projection.
+5. ~~**Media, map, builder**~~ — 0 errors. Model reading uses
+   `BlockModelShaper.getBlockModel(...)` + `BlockModelPart`, `BakedQuad.sprite()/shade()/tintIndex()`,
+   `BlockColors.getColor(state, null, null, tint)`. Browser frames blit through a
+   registered `AbstractTexture` wrapper.
 
-## Status of the 26.2 build
+`gradle :Spectre-1.21.11:build` passes and writes
+`spectre-0.9.1+mc1.21.11.jar`. The seed scanner skips the surface step because
+1.21.11 `buildSurface` needs a `WorldGenRegion`. Nothing has been started in game yet:
+title screen, Join Server, loading fade, font, containers, HUD, modules,
+SpectreZero, account switch, multiplayer and the media player all still need a run.
 
-Unchanged and green. `gradle :Spectre-26.2:build` passes, the packaging checks pass,
-and `dist/spectre-0.9.1+mc26.2.jar` is the installable file. The 1.21.11 project does
-**not** compile yet, so there is no 1.21.11 JAR.
+## Status of both builds
+
+`gradle :Spectre-26.2:build` and `gradle :Spectre-1.21.11:build` both pass. The release
+workflow builds both modules and uploads every JAR.

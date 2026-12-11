@@ -35,7 +35,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.ClientStopping;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping.Category;
@@ -87,7 +87,7 @@ public final class SpectreClientMod implements ClientModInitializer {
          ProtectedChunkStore.get().flushAndWait();
          StreamOverlay.stop();
       });
-      openGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.spectre.open_gui", Type.KEYSYM, 344, KEY_CATEGORY));
+      openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.spectre.open_gui", Type.KEYSYM, 344, KEY_CATEGORY));
       ModuleConfigStore.getInstance().load();
       AddonManager.configLoaded();
       ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {
@@ -95,9 +95,9 @@ public final class SpectreClientMod implements ClientModInitializer {
 
          while (openGuiKey.consumeClick()) {
             if (client.screen instanceof ImGuiScreen) {
-               client.gui.setScreen(null);
+               client.setScreen(null);
             } else {
-               client.gui.setScreen(new ImGuiScreen());
+               client.setScreen(new ImGuiScreen());
             }
          }
 

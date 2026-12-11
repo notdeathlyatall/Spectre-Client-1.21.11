@@ -15,7 +15,7 @@ import net.spectre.client.module.setting.ModeSetting;
 import net.spectre.client.module.setting.NumberSetting;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.BlockHitResult;
@@ -83,7 +83,7 @@ public final class AutoClickerModule extends ClientModule {
    @EventHandler
    public void onTick(TickEvent event) {
       Minecraft mc = Minecraft.getInstance();
-      boolean allowed = MeleeAttacks.canAct(mc) && mc.gui.overlay() == null && !CombatMacroLock.heldByOther(this);
+      boolean allowed = MeleeAttacks.canAct(mc) && mc.getOverlay() == null && !CombatMacroLock.heldByOther(this);
       this.leftButton.tick(mc, allowed);
       this.rightButton.tick(mc, allowed);
    }
@@ -103,7 +103,7 @@ public final class AutoClickerModule extends ClientModule {
       if (mapping.isUnbound()) {
          return false;
       } else {
-         Key key = KeyMappingHelper.getBoundKeyOf(mapping);
+         Key key = KeyBindingHelper.getBoundKeyOf(mapping);
          int value = key.getValue();
          if (value < 0) {
             return false;
@@ -165,7 +165,7 @@ public final class AutoClickerModule extends ClientModule {
                   mc.missTime = 0;
                }
 
-               Key bound = KeyMappingHelper.getBoundKeyOf(key);
+               Key bound = KeyBindingHelper.getBoundKeyOf(key);
 
                while (this.nextPress <= this.clock) {
                   KeyMapping.click(bound);

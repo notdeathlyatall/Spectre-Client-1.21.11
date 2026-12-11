@@ -541,7 +541,7 @@ public final class SpawnerProtectModule extends ClientModule {
                   return;
                }
 
-               gameMode.handleClickType(menu.containerId, slotId, 0, ClickType.QUICK_MOVE, player);
+               gameMode.handleInventoryMouseClick(menu.containerId, slotId, 0, ClickType.QUICK_MOVE, player);
                depositedx = true;
                break;
             }
@@ -623,7 +623,7 @@ public final class SpawnerProtectModule extends ClientModule {
    }
 
    private static void clickSlot(LocalPlayer player, MultiPlayerGameMode gameMode, int slot) {
-      gameMode.handleClickType(player.containerMenu.containerId, slot, 0, ClickType.PICKUP, player);
+      gameMode.handleInventoryMouseClick(player.containerMenu.containerId, slot, 0, ClickType.PICKUP, player);
    }
 
    private void handlePlacingEChest(LocalPlayer player, ClientLevel level, MultiPlayerGameMode gameMode) {
@@ -642,7 +642,7 @@ public final class SpawnerProtectModule extends ClientModule {
          if (slot == -1) {
             for (int ix = 9; ix < 36; ix++) {
                if (inventory.getItem(ix).getItem() == Items.ENDER_CHEST) {
-                  gameMode.handleClickType(player.containerMenu.containerId, ix, 0, ClickType.QUICK_MOVE, player);
+                  gameMode.handleInventoryMouseClick(player.containerMenu.containerId, ix, 0, ClickType.QUICK_MOVE, player);
                   this.shopTick = 0;
                   return;
                }

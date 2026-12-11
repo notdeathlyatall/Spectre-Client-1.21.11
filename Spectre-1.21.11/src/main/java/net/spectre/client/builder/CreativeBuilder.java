@@ -110,7 +110,7 @@ public final class CreativeBuilder {
         steps=new ArrayList<>(planned);expected=Map.copyOf(targets);sections=Map.copyOf(groups);activeSection=-1;targetChosen=false;world=mc.level;index=wait=age=settle=travelStage=attempts=0;approach=null;confirmed=null;scaffolds.reset();cleanupAttempted=false;
         oldSlot=mc.player.getInventory().getSelectedSlot();oldFlying=mc.player.getAbilities().flying;
         mc.player.getAbilities().flying=false;mc.player.onUpdateAbilities();observed=null;cooldown=0;running=true;paused=false;
-        status="Building 0 / "+steps.size();mc.gui.setScreen(null);
+        status="Building 0 / "+steps.size();mc.setScreen(null);
     }
     private static boolean hasItem(Item item){var inv=Minecraft.getInstance().player.getInventory();for(int i=0;i<36;i++)if(inv.getItem(i).is(item))return true;return false;}
     private static int priority(Step step){return step.fluid?2:step.state.getBlock() instanceof RedStoneWireBlock||step.state.getBlock() instanceof DiodeBlock?1:0;}
@@ -198,7 +198,7 @@ public final class CreativeBuilder {
         if(inv.getSelectedItem().is(item))return true;
         for(int i=0;i<36;i++)if(inv.getItem(i).is(item)){
             if(i<9)inv.setSelectedSlot(i);
-            else mc.gameMode.handleClickType(mc.player.inventoryMenu.containerId,i,inv.getSelectedSlot(),ClickType.SWAP,mc.player);
+            else mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId,i,inv.getSelectedSlot(),ClickType.SWAP,mc.player);
             wait=3;return false;
         }
         throw new IllegalStateException("Inventory no longer contains "+item);

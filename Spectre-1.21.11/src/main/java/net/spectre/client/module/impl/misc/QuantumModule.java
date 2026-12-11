@@ -138,7 +138,7 @@ public final class QuantumModule extends ClientModule {
 
                for (ChunkPos pos : range) {
                   if (!this.previousRange.contains(pos)) {
-                     this.snapshots.store(pos.x(), pos.z(), extractSections(mc.level.getChunk(pos.x(), pos.z())));
+                     this.snapshots.store(pos.x, pos.z, extractSections(mc.level.getChunk(pos.x, pos.z)));
                   }
                }
 
@@ -146,7 +146,7 @@ public final class QuantumModule extends ClientModule {
                Set<Long> keys = new HashSet<>();
 
                for (ChunkPos posx : range) {
-                  keys.add(ChunkSnapshotStore.chunkKey(posx.x(), posx.z()));
+                  keys.add(ChunkSnapshotStore.chunkKey(posx.x, posx.z));
                }
 
                this.snapshots.retain(keys::contains);
@@ -168,10 +168,10 @@ public final class QuantumModule extends ClientModule {
             if (LevelUtil.isOverworld(level)) {
                ChunkPos pos = new ChunkPos(packet.getX(), packet.getZ());
                if (chunksInRange(mc.player.chunkPosition()).contains(pos)) {
-                  if (LevelUtil.isLoaded(level, pos.x(), pos.z())) {
-                     PalettedContainer<BlockState>[] current = extractSections(level.getChunk(pos.x(), pos.z()));
+                  if (LevelUtil.isLoaded(level, pos.x, pos.z)) {
+                     PalettedContainer<BlockState>[] current = extractSections(level.getChunk(pos.x, pos.z));
 
-                     for (ChunkSnapshotStore.BlockChange change : this.snapshots.compare(pos.x(), pos.z(), current, level.getMinSectionY())) {
+                     for (ChunkSnapshotStore.BlockChange change : this.snapshots.compare(pos.x, pos.z, current, level.getMinSectionY())) {
                         Block newBlock = change.newState().getBlock();
                         Block oldBlock = change.oldState().getBlock();
                         if (!IGNORED_NEW_BLOCKS.contains(newBlock) && !IGNORED_OLD_BLOCKS.contains(oldBlock)) {
@@ -181,7 +181,7 @@ public final class QuantumModule extends ClientModule {
                      }
 
                      this.justSent.add(pos);
-                     this.snapshots.store(pos.x(), pos.z(), current);
+                     this.snapshots.store(pos.x, pos.z, current);
                   }
                }
             }
@@ -200,7 +200,7 @@ public final class QuantumModule extends ClientModule {
    }
 
    private void onActivity(ChunkPos pos, ChunkSnapshotStore.BlockChange change, Block newBlock, Block oldBlock) {
-      ModuleChat.Body notice = ModuleChat.body().text("Activity ").good("detected").text(" in chunk ").value(pos.x() + ", " + pos.z());
+      ModuleChat.Body notice = ModuleChat.body().text("Activity ").good("detected").text(" in chunk ").value(pos.x + ", " + pos.z);
       if (this.advancedDebug.get()) {
          notice.text(": ").name(oldBlock.getName().getString()).text(" changed to ").name(newBlock.getName().getString());
       }
@@ -214,7 +214,7 @@ public final class QuantumModule extends ClientModule {
 
          for (int dx = -9; dx <= 9; dx++) {
             for (int dz = -9; dz <= 9; dz++) {
-               area.add(new ChunkPos(pos.x() + dx, pos.z() + dz));
+               area.add(new ChunkPos(pos.x + dx, pos.z + dz));
             }
          }
 
@@ -249,8 +249,8 @@ public final class QuantumModule extends ClientModule {
 
          for (ChunkPos pos : chunksInRange(mc.player.chunkPosition())) {
             if (this.justSent.contains(pos)) {
-               double x = pos.x() * 16.0;
-               double z = pos.z() * 16.0;
+               double x = pos.x * 16.0;
+               double z = pos.z * 16.0;
                Gizmos.cuboid(new AABB(x, 63.0, z, x + 16.0, 63.0, z + 16.0), sentStyle).setAlwaysOnTop();
             }
          }
@@ -265,7 +265,7 @@ public final class QuantumModule extends ClientModule {
          int halfWidth = 8 - cut;
 
          for (int dx = -halfWidth; dx <= halfWidth; dx++) {
-            range.add(new ChunkPos(center.x() + dx, center.z() + dz));
+            range.add(new ChunkPos(center.x + dx, center.z + dz));
          }
       }
 

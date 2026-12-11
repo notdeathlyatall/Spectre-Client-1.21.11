@@ -50,7 +50,7 @@ public final class AutoReconnectModule extends ClientModule {
          ServerData server = this.lastServer;
          boolean auto = this.isEnabled();
          if (screen == this.activeScreen) {
-            Screens.getWidgets(screen).remove(this.reconnectButton);
+            Screens.getButtons(screen).remove(this.reconnectButton);
          } else {
             this.activeScreen = screen;
             this.ticksLeft = Math.round(this.delay.get() * 20.0F);
@@ -61,7 +61,7 @@ public final class AutoReconnectModule extends ClientModule {
             this.reconnect(client, server);
          }).bounds(scaledWidth - 150 - 10, scaledHeight - 20 - 10, 150, 20).build();
          this.reconnectButton = button;
-         Screens.getWidgets(screen).add(button);
+         Screens.getButtons(screen).add(button);
          if (auto) {
             ScreenEvents.afterTick(screen).register((AfterTick)s -> {
                this.ticksLeft--;

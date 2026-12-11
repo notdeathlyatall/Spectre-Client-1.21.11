@@ -184,8 +184,8 @@ public final class ChunkScannerModule extends ClientModule {
          int radius = mc.options.renderDistance().get() + 1;
          ChunkPos center = mc.player.chunkPosition();
 
-         for (int x = center.x() - radius; x <= center.x() + radius; x++) {
-            for (int z = center.z() - radius; z <= center.z() + radius; z++) {
+         for (int x = center.x - radius; x <= center.x + radius; x++) {
+            for (int z = center.z - radius; z <= center.z + radius; z++) {
                if (LevelUtil.isLoaded(level, x, z)) {
                   this.enqueue(ChunkPos.asLong(x, z));
                }

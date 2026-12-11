@@ -117,7 +117,7 @@ public final class CustomCrosshairModule extends ClientModule implements HudOver
    }
 
    private static boolean isVisible(Minecraft mc) {
-      if (mc.level == null || mc.gameMode == null || mc.gui.hud.isHidden()) {
+      if (mc.level == null || mc.gameMode == null || mc.options.hideGui) {
          return false;
       } else if (mc.screen != null && !(mc.screen instanceof ChatScreen)) {
          return false;

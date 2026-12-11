@@ -56,7 +56,7 @@ public final class WeatherNotifierModule extends ClientModule {
             this.raining = !this.raining;
             this.changedTicks = 0;
             if (this.raining) {
-               mc.gui.toastManager().addToast(new WeatherNotifierModule.WeatherToast(this.sound.get()));
+               mc.getToastManager().addToast(new WeatherNotifierModule.WeatherToast(this.sound.get()));
             }
          }
       } else {

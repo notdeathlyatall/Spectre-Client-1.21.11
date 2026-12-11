@@ -4,7 +4,7 @@ import net.spectre.client.gui.SpectreTitleScreen;
 import net.spectre.client.gui.mainmenu.DuskBackdrop;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,7 +21,7 @@ public abstract class MixinDuskBackdropScreen {
    public int height;
 
    @Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
-   private void spectre$duskBackdrop(GuiGraphicsExtractor graphics, float partialTick, CallbackInfo ci) {
+   private void spectre$duskBackdrop(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
       if (SpectreTitleScreen.enabled()) {
          ci.cancel();
          DuskBackdrop.draw(graphics, this.width, this.height);

@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 
 import net.minecraft.world.InteractionHand;
@@ -92,7 +92,7 @@ public final class CrystalOptimizerModule extends ClientModule {
    public void onPacketSend(PacketSendEvent event) {
       Minecraft mc = Minecraft.getInstance();
       if (mc.isSameThread()) {
-         if (event.packet instanceof ServerboundAttackPacket interact) {
+         if (event.packet instanceof ServerboundInteractPacket interact) {
             this.attackSent = this.attackProbe.isAttack(interact);
          } else if (event.packet instanceof ServerboundSetCarriedItemPacket carried) {
             LocalPlayer player = mc.player;
@@ -128,7 +128,7 @@ public final class CrystalOptimizerModule extends ClientModule {
             if (!level.getWorldBorder().isWithinBounds(crystal.blockPosition())) {
                return false;
             } else {
-               return !player.isWithinAttackRange(player.getMainHandItem(), crystal.getBoundingBox(), 1.0)
+               return !player.isWithinAttackRange(crystal.getBoundingBox(), 1.0)
                   ? false
                   : enchantsAddDamage(weapon) || this.recentHandsDealDamage(mc, player, weapon);
             }
@@ -237,6 +237,6 @@ public final class CrystalOptimizerModule extends ClientModule {
 
    @Environment(EnvType.CLIENT)
    private static final class AttackProbe {
-      boolean isAttack(ServerboundAttackPacket packet) { return true; }
+      boolean isAttack(ServerboundInteractPacket packet) { return true; }
    }
 }

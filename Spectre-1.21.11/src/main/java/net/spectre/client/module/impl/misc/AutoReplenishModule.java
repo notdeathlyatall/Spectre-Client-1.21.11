@@ -116,7 +116,7 @@ public final class AutoReplenishModule extends ClientModule {
                      this.stage = this.wasScreenOpen ? 2 : 1;
                      break;
                   case 1:
-                     mc.gui.setScreen(new InventoryScreen(player));
+                     mc.setScreen(new InventoryScreen(player));
                      this.stage = 2;
                      this.delayTimer = HumanInventoryTiming.openGuiDelayTicks();
                      return;
@@ -126,7 +126,7 @@ public final class AutoReplenishModule extends ClientModule {
                            Slot source = this.findSourceSlot(screen.getMenu(), player);
                            if (source != null) {
                               int button = this.activeSlot == 9 ? 40 : this.activeSlot;
-                              mc.gameMode.handleClickType(screen.getMenu().containerId, source.index, button, ClickType.SWAP, player);
+                              mc.gameMode.handleInventoryMouseClick(screen.getMenu().containerId, source.index, button, ClickType.SWAP, player);
                            }
                         }
 
@@ -167,7 +167,7 @@ public final class AutoReplenishModule extends ClientModule {
             Slot source = this.findSourceSlot(menu, player);
             if (source != null && menu.getCarried().isEmpty()) {
                int button = this.activeSlot == 9 ? 40 : this.activeSlot;
-               mc.gameMode.handleClickType(menu.containerId, source.index, button, ClickType.SWAP, player);
+               mc.gameMode.handleInventoryMouseClick(menu.containerId, source.index, button, ClickType.SWAP, player);
                this.delayTimer = this.delay.getInt();
             }
 

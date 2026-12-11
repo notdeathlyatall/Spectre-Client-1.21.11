@@ -13,7 +13,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
 import java.nio.ByteBuffer;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
@@ -28,12 +27,12 @@ final class AuraBlur {
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/aura_spread"))
       .withVertexShader("core/screenquad")
       .withFragmentShader(Identifier.fromNamespaceAndPath("spectre", "core/aura_spread"))
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("InSampler").build())
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withUniform("AuraSpread", UniformType.UNIFORM_BUFFER).build())
-      .withColorTargetState(com.mojang.blaze3d.pipeline.ColorTargetState.DEFAULT)
+      .withSampler("InSampler")
+      .withUniform("AuraSpread", UniformType.UNIFORM_BUFFER)
       
-      .withDepthStencilState(java.util.Optional.empty())
-      .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+      
+      
+      
       .build();
    private static final int CONFIG_SIZE = 16;
    private static final float TAPS = 6.0F;
@@ -77,18 +76,18 @@ final class AuraBlur {
       this.configData.putFloat(4, dv);
       encoder.writeToBuffer(slice, this.configData);
 
-      try (RenderPass pass = encoder.createRenderPass(this.passLabel, into.getColorTextureView(), java.util.Optional.empty())) {
+      try (RenderPass pass = encoder.createRenderPass(this.passLabel, into.getColorTextureView(), java.util.OptionalInt.empty())) {
          pass.setPipeline(PIPELINE);
          pass.setUniform("AuraSpread", slice);
          pass.bindTexture("InSampler", from, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-         pass.draw(0, 3, 0, 1);
+         pass.draw(0, 3);
       }
    }
 
    private void allocate(int width, int height) {
       GpuDevice device = RenderSystem.getDevice();
-      this.across = new TextureTarget(this.name + " across", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
-      this.down = new TextureTarget(this.name + " down", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      this.across = new TextureTarget(this.name + " across", width, height, false);
+      this.down = new TextureTarget(this.name + " down", width, height, false);
       this.acrossConfig = device.createBuffer(() -> this.name + " across config", 136, 16L);
       this.downConfig = device.createBuffer(() -> this.name + " down config", 136, 16L);
       this.acrossSlice = this.acrossConfig.slice();

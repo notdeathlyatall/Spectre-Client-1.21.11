@@ -8,8 +8,8 @@ import net.spectre.client.module.impl.misc.noinvleak.StreamOverlay;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Hud;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Environment(EnvType.CLIENT)
-@Mixin(Hud.class)
+@Mixin(Gui.class)
 public abstract class MixinNoInvLeakGui {
    @Unique
    private static final Identifier SPECTRE$SELECTION = Identifier.withDefaultNamespace("hud/hotbar_selection");
@@ -30,15 +30,15 @@ public abstract class MixinNoInvLeakGui {
    @Shadow
    private ItemStack lastToolHighlight;
 
-   @ModifyVariable(method = "extractSlot", at = @At("HEAD"), argsOnly = true)
+   @ModifyVariable(method = "renderSlot", at = @At("HEAD"), argsOnly = true)
    private ItemStack spectre$noInvLeakHotbar(
       ItemStack stack, @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y, @Local(argsOnly = true, ordinal = 2) int seed
    ) {
       return NoInvLeakModule.hotbar(stack, x, y, seed);
    }
 
-   @Inject(method = "extractSelectedItemName", at = @At("HEAD"), cancellable = true)
-   private void spectre$noInvLeakItemName(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+   @Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)
+   private void spectre$noInvLeakItemName(GuiGraphics guiGraphics, CallbackInfo ci) {
       if (NoInvLeakModule.hidesItemName()) {
          if (NoInvLeakModule.overlaying() && this.toolHighlightTimer > 0 && !this.lastToolHighlight.isEmpty()) {
             int alpha = Math.min(255, (int)(this.toolHighlightTimer * 256.0F / 10.0F));
@@ -55,10 +55,10 @@ public abstract class MixinNoInvLeakGui {
    }
 
    @WrapWithCondition(
-      method = "extractItemHotbar",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
+      method = "renderItemHotbar",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
    )
-   private boolean spectre$noInvLeakSelection(GuiGraphicsExtractor guiGraphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
+   private boolean spectre$noInvLeakSelection(GuiGraphics guiGraphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
       if (NoInvLeakModule.hidesSelectedSlot() && SPECTRE$SELECTION.equals(sprite)) {
          if (NoInvLeakModule.overlaying()) {
             StreamOverlay.selection(x, y);

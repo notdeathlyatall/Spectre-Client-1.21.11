@@ -1,7 +1,10 @@
 package net.spectre.client.util;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Isolated submissions for offscreen icons; never drains vanilla's hand/GUI queue. */
@@ -11,15 +14,18 @@ public final class RenderBridge {
     public static SubmitNodeStorage icons(){return icons;}
     public static void clearIcons(){icons=new SubmitNodeStorage();}
     public static void flushIcons(){
-        try{Minecraft.getInstance().gameRenderer.featureRenderDispatcher().renderAllFeatures(icons);}
-        finally{clearIcons();}
+        var mc=Minecraft.getInstance();
+        var storage=icons;
+        try(FeatureRenderDispatcher features=new FeatureRenderDispatcher(storage,mc.getBlockRenderer(),
+                mc.renderBuffers().bufferSource(),mc.getAtlasManager(),mc.renderBuffers().outlineBufferSource(),
+                mc.renderBuffers().bufferSource(),mc.font)){
+            features.renderAllFeatures();
+        }finally{clearIcons();}
     }
     public static boolean translucent(BlockState state){
-        var material=Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(state);
-        return material.forceTranslucent()||material.sprite().contents().transparency().hasTranslucent();
+        return ItemBlockRenderTypes.getChunkRenderType(state)==ChunkSectionLayer.TRANSLUCENT;
     }
     public static int tint(BlockState state){
-        var source=Minecraft.getInstance().getBlockColors().getTintSource(state,0);
-        return source==null?-1:source.color(state);
+        return Minecraft.getInstance().getBlockColors().getColor(state,null,null,0);
     }
 }

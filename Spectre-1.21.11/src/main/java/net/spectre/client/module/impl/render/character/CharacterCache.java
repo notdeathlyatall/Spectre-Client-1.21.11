@@ -13,7 +13,9 @@ import net.spectre.client.module.impl.render.character.kit.CharacterModel;
 import net.spectre.client.module.impl.render.character.kit.Detail;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
@@ -42,8 +44,10 @@ final class CharacterCache {
    static void listen() {
       if (!listening) {
          listening = true;
-         ResourceLoader.get(PackType.CLIENT_RESOURCES)
-            .registerReloadListener(Identifier.fromNamespaceAndPath("spectre", "character_textures"), (ResourceManagerReloadListener)manager -> releaseTextures());
+         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+            @Override public Identifier getFabricId() { return Identifier.fromNamespaceAndPath("spectre", "character_textures"); }
+            @Override public void onResourceManagerReload(ResourceManager manager) { releaseTextures(); }
+         });
       }
    }
 

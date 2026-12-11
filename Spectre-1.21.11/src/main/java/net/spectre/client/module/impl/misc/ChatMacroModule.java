@@ -102,7 +102,7 @@ public final class ChatMacroModule extends ClientModule {
             String text = normalize(this.texts[slot].get());
             if (!text.isEmpty() && !text.equals("/")) {
                if (this.pressAction.is("Open in Chat")) {
-                  mc.gui.setScreen(new ChatScreen(text, false));
+                  mc.setScreen(new ChatScreen(text, false));
                } else {
                   long now = System.nanoTime();
                   long left = (long)(this.cooldown.get() * 1.0E9) - (now - this.lastSendNanos);
@@ -114,7 +114,7 @@ public final class ChatMacroModule extends ClientModule {
                   } else {
                      this.lastSendNanos = now;
                      this.sentAny = true;
-                     mc.gui.hud.getChat().addRecentChat(text);
+                     mc.gui.getChat().addRecentChat(text);
                      if (text.startsWith("/")) {
                         connection.sendCommand(text.substring(1));
                      } else {

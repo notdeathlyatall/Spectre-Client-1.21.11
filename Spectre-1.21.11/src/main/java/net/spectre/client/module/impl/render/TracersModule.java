@@ -91,7 +91,7 @@ public final class TracersModule extends ClientModule implements HudOverlayProvi
    @EventHandler
    public void onRender3D(Render3DEvent event) {
       Minecraft mc = Minecraft.getInstance();
-      if (!mc.gui.hud.isHidden() && this.style.is("Lines")) {
+      if (!mc.options.hideGui && this.style.is("Lines")) {
          for (Entity entity : this.targets(mc)) {
             int color = this.colorOf(mc, entity);
             Vec3 feet = entity.getPosition(event.partialTick);
@@ -113,7 +113,7 @@ public final class TracersModule extends ClientModule implements HudOverlayProvi
 
    @Override
    public boolean isHudOverlayEnabled() {
-      return this.isEnabled() && this.style.is("Offscreen") && !Minecraft.getInstance().gui.hud.isHidden();
+      return this.isEnabled() && this.style.is("Offscreen") && !Minecraft.getInstance().options.hideGui;
    }
 
    @Override
@@ -151,7 +151,7 @@ public final class TracersModule extends ClientModule implements HudOverlayProvi
          FreecamModule freecam = ModuleRegistry.get(FreecamModule.class);
          boolean skipSelf = this.ignoreSelf.get() || freecam == null || !freecam.isEnabled();
          double maxSq = (double)this.maxDistance.get() * this.maxDistance.get();
-         Vec3 camera = mc.gameRenderer.mainCamera().position();
+         Vec3 camera = mc.gameRenderer.getMainCamera().position();
          double view = (mc.options.renderDistance().get() + 1) * 16.0;
          List<Entity> result = new ArrayList<>();
 
@@ -212,7 +212,7 @@ public final class TracersModule extends ClientModule implements HudOverlayProvi
    }
 
    private static int distanceColor(Minecraft mc, Entity entity) {
-      double percent = mc.gameRenderer.mainCamera().position().distanceTo(entity.getEyePosition()) / 60.0;
+      double percent = mc.gameRenderer.getMainCamera().position().distanceTo(entity.getEyePosition()) / 60.0;
       if (percent > 1.0) {
          return -16711936;
       } else {

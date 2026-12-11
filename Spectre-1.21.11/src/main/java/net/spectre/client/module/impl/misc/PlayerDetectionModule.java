@@ -171,7 +171,7 @@ public final class PlayerDetectionModule extends ClientModule {
    }
 
    private void showToast(Minecraft mc) {
-      SystemToast.addOrUpdate(mc.gui.toastManager(), TOAST_ID, Component.literal(this.name()), Component.literal("Player Detected!"));
+      SystemToast.addOrUpdate(mc.getToastManager(), TOAST_ID, Component.literal(this.name()), Component.literal("Player Detected!"));
    }
 
    private List<ClientModule> resolveModulesToToggle() {
@@ -235,7 +235,7 @@ public final class PlayerDetectionModule extends ClientModule {
          if (connection != null) {
             String command = String.format("/pay %s %s", target, amount);
             if (mc.gui != null) {
-               mc.gui.hud.getChat().addRecentChat(command);
+               mc.gui.getChat().addRecentChat(command);
             }
 
             connection.sendCommand(command.substring(1));

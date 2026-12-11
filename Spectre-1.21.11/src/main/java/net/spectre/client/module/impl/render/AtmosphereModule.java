@@ -16,7 +16,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.state.level.SkyRenderState;
+import net.minecraft.client.renderer.state.SkyRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -223,7 +223,7 @@ public final class AtmosphereModule extends ClientModule {
          if (mc.level == null) {
             return 0.0F;
          } else {
-            BlockPos at = BlockPos.containing(mc.gameRenderer.mainCamera().position());
+            BlockPos at = BlockPos.containing(mc.gameRenderer.getMainCamera().position());
             return mc.level.getBiome(at).value().coldEnoughToSnow(at, mc.level.getSeaLevel()) ? 1.0F : 0.0F;
          }
       }

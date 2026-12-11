@@ -25,14 +25,15 @@ public final class FoglessLines {
    }
 
    public static FoglessLines forFrame(float partialTick) {
-      Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+      Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
       return new FoglessLines(camera.position(), camera.forwardVector(), pixelScale(partialTick));
    }
 
    public static double pixelScale(float partialTick) {
       Minecraft mc = Minecraft.getInstance();
-      Camera camera = mc.gameRenderer.mainCamera();
-      float fov = camera.getFov();
+      Camera camera = mc.gameRenderer.getMainCamera();
+      // 1.21.11: Camera no longer exposes its field of view; the option matches it.
+      float fov = mc.options.fov().get();
       return 2.0 * Math.tan(Math.toRadians(fov) * 0.5) / Math.max(1, mc.getWindow().getHeight());
    }
 

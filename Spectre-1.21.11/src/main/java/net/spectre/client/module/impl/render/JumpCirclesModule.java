@@ -7,10 +7,9 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.PrimitiveTopology;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
 import net.spectre.client.event.Stage;
@@ -32,7 +31,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MipmapGenerator;
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.SimpleTexture;
@@ -393,15 +392,15 @@ public final class JumpCirclesModule extends ClientModule {
 
    @Environment(EnvType.CLIENT)
    private static final class Logo {
-      static final RenderPipeline PIPELINE = RenderPipeline.builder().withBindGroupLayout(net.minecraft.client.renderer.BindGroupLayouts.MATRICES_PROJECTION)
+      static final RenderPipeline PIPELINE = RenderPipeline.builder().withUniform("Projection", com.mojang.blaze3d.shaders.UniformType.UNIFORM_BUFFER)
          .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/jump_circle_logo"))
          .withVertexShader("core/position_tex_color")
          .withFragmentShader("core/position_tex_color")
-         .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("Sampler0").build())
-         .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(BlendFunction.TRANSLUCENT))
+         .withSampler("Sampler0")
+         .withBlend(BlendFunction.TRANSLUCENT)
          
          .withCull(false)
-         .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR).withPrimitiveTopology(PrimitiveTopology.QUADS)
+         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS)
          .build();
       static final RenderType TYPE = RenderType.create(
          "spectre_jump_circle_logo",
@@ -439,20 +438,20 @@ public final class JumpCirclesModule extends ClientModule {
       @Override
       protected void doLoad(NativeImage image) {
          int levels = 32 - Integer.numberOfLeadingZeros(Math.min(image.getWidth(), image.getHeight()));
-         NativeImage[] mips = MipmapGenerator.generateMipLevels(this.resourceId(), new NativeImage[]{image}, levels - 1, MipmapStrategy.MEAN, 0.0F, image.computeTransparency());
+         NativeImage[] mips = MipmapGenerator.generateMipLevels(this.resourceId(), new NativeImage[]{image}, levels - 1, MipmapStrategy.MEAN, 0.0F);
          boolean var11 = false /* VF: Semaphore variable */;
 
          try {
             var11 = true;
             GpuDevice level = RenderSystem.getDevice();
             this.close();
-            this.texture = level.createTexture(this.resourceId()::toString, 5, GpuFormat.RGBA8_UNORM, image.getWidth(), image.getHeight(), 1, levels);
+            this.texture = level.createTexture(this.resourceId()::toString, 5, TextureFormat.RGBA8, image.getWidth(), image.getHeight(), 1, levels);
             this.textureView = level.createTextureView(this.texture);
             CommandEncoder encoder = level.createCommandEncoder();
 
             for (int levelx = 0; levelx < levels; levelx++) {
                NativeImage mip = mips[levelx];
-               encoder.writeToTexture(this.texture, mip, levelx, 0, 0, 0);
+               encoder.writeToTexture(this.texture, mip, levelx, 0, 0, 0, mip.getWidth(), mip.getHeight(), 0, 0);
             }
 
             var11 = false;

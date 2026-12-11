@@ -220,7 +220,7 @@ public final class ElytraSwapModule extends ClientModule {
       if (!Inventory.isHotbarSlot(index) && index != 40) {
          ElytraFlyInventory.moveToChest(index);
       } else {
-         mc.gameMode.handleClickType(player.inventoryMenu.containerId, 6, index, ClickType.SWAP, player);
+         mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, 6, index, ClickType.SWAP, player);
       }
 
       player.connection.send(new ServerboundContainerClosePacket(0));

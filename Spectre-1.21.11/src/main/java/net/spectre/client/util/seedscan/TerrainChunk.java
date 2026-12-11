@@ -24,7 +24,7 @@ public final class TerrainChunk {
    }
 
    static TerrainChunk of(ProtoChunk chunk) {
-      TerrainChunk terrain = new TerrainChunk(chunk.getPos().x(), chunk.getPos().z());
+      TerrainChunk terrain = new TerrainChunk(chunk.getPos().x, chunk.getPos().z);
 
       for (int i = 0; i < 24; i++) {
          LevelChunkSection section = chunk.getSection(i);

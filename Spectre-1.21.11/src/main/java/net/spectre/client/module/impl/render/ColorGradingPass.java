@@ -14,7 +14,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
 import java.nio.ByteBuffer;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
@@ -33,13 +32,13 @@ final class ColorGradingPass {
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/color_grading"))
       .withVertexShader("core/screenquad")
       .withFragmentShader(Identifier.fromNamespaceAndPath("spectre", "core/color_grading"))
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("InSampler").build())
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withUniform("ColorGradingConfig", UniformType.UNIFORM_BUFFER).build())
-      .withColorTargetState(com.mojang.blaze3d.pipeline.ColorTargetState.DEFAULT)
-      .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(java.util.Optional.empty(), com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, 7))
+      .withSampler("InSampler")
+      .withUniform("ColorGradingConfig", UniformType.UNIFORM_BUFFER)
       
-      .withDepthStencilState(java.util.Optional.empty())
-      .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+      .withoutBlend()
+      
+      
+      
       .build();
    private static final Supplier<String> PASS_LABEL = () -> "Spectre color grading";
    private static final Supplier<String> CONFIG_LABEL = () -> "Spectre color grading config";
@@ -55,12 +54,12 @@ final class ColorGradingPass {
 
    static void apply(boolean worldRendered, float vibrance, float contrast, float exposure, float warmth, float vignette) {
       Minecraft mc = Minecraft.getInstance();
-      RenderTarget main = mc.gameRenderer.mainRenderTarget();
+      RenderTarget main = mc.getMainRenderTarget();
       GpuTexture mainColor = main.getColorTexture();
       if (worldRendered
          && mc.level != null
          && mc.isGameLoadFinished()
-         && !mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.isPanoramicMode
+         && !mc.gameRenderer.isPanoramicMode()
          && mainColor != null
          && main.width > 0
          && main.height > 0) {
@@ -81,11 +80,11 @@ final class ColorGradingPass {
             configData.putFloat(16, vignette);
             encoder.writeToBuffer(configSlice, configData);
 
-            try (RenderPass pass = encoder.createRenderPass(PASS_LABEL, main.getColorTextureView(), java.util.Optional.empty())) {
+            try (RenderPass pass = encoder.createRenderPass(PASS_LABEL, main.getColorTextureView(), java.util.OptionalInt.empty())) {
                pass.setPipeline(PIPELINE);
                pass.setUniform("ColorGradingConfig", configSlice);
                pass.bindTexture("InSampler", copy.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-               pass.draw(0, 3, 0, 1);
+               pass.draw(0, 3);
             }
          }
       }
@@ -106,7 +105,7 @@ final class ColorGradingPass {
    }
 
    private static void allocate(int width, int height) {
-      copy = new TextureTarget("Spectre color grading copy", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      copy = new TextureTarget("Spectre color grading copy", width, height, false);
       config = RenderSystem.getDevice().createBuffer(CONFIG_LABEL, 136, 32L);
       configSlice = config.slice();
       configData = BufferUtils.createByteBuffer(32);

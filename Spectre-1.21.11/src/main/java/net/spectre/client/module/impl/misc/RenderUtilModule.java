@@ -104,8 +104,8 @@ public final class RenderUtilModule extends ClientModule {
    }
 
    private static AABB marker(ChunkPos pos) {
-      double x = pos.x() * 16.0;
-      double z = pos.z() * 16.0;
+      double x = pos.x * 16.0;
+      double z = pos.z * 16.0;
       return new AABB(x, 63.0, z, x + 16.0, 63.0, z + 16.0);
    }
 }

@@ -37,7 +37,7 @@ public final class SpectreZeroModule extends ClientModule {
       if (mc != null) {
          mc.execute(() -> {
             if (mc.gui != null && mc.screen instanceof SpectreTitleScreen) {
-               mc.gui.setScreen(new TitleScreen());
+               mc.setScreen(new TitleScreen());
             }
          });
       }
@@ -53,7 +53,7 @@ public final class SpectreZeroModule extends ClientModule {
       if (mc != null) {
          mc.execute(() -> {
             if (mc.gui != null && mc.screen instanceof TitleScreen && !(mc.screen instanceof SpectreTitleScreen) && SpectreTitleScreen.enabled()) {
-               mc.gui.setScreen(new SpectreTitleScreen());
+               mc.setScreen(new SpectreTitleScreen());
             }
          });
       }

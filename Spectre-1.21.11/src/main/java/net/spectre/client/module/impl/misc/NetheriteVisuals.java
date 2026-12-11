@@ -128,7 +128,7 @@ final class NetheriteVisuals {
       float dt = this.lastFrame == 0L ? 0.0F : Math.min(0.1F, (float)(now - this.lastFrame) / 1.0E9F);
       this.lastFrame = now;
       this.swarm.step(dt);
-      this.canvas.begin(mc.gameRenderer.mainCamera());
+      this.canvas.begin(mc.gameRenderer.getMainCamera());
       this.pixel = FoglessLines.pixelScale(partialTick);
       int accent = GlyphTint.alpha(options.near(), 1.0F);
       int light = GlyphTint.lift(accent, 0.55F);

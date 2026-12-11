@@ -90,7 +90,7 @@ public final class LowHealthWarningModule extends ClientModule implements HudOve
       LocalPlayer player = mc.player;
       boolean dead = player == null || player.isDeadOrDying();
       float want = 0.0F;
-      if (!dead && !mc.gui.hud.isHidden() && !player.isSpectator() && !player.getAbilities().invulnerable) {
+      if (!dead && !mc.options.hideGui && !player.isSpectator() && !player.getAbilities().invulnerable) {
          float health = player.getHealth() + (this.countAbsorption.get() ? player.getAbsorptionAmount() : 0.0F);
          float limit = this.warnBelow.get();
          if (health < limit) {

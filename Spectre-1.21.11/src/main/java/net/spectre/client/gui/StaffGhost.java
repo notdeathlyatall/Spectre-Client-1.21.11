@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
@@ -83,12 +83,12 @@ public final class StaffGhost {
             float fade = t < 0.5F ? t / 0.5F : Math.min(1.0F, (4.0F - t) / 1.0F);
             int alpha = Math.round(fade * 255.0F);
             if (alpha > 8) {
-               GuiGraphicsExtractor g = event.graphics;
+               GuiGraphics g = event.graphics;
                Font font = Minecraft.getInstance().font;
                g.pose().pushMatrix();
                g.pose().translate(g.guiWidth() / 2.0F, g.guiHeight() / 2.0F);
                g.pose().scale(2.0F, 2.0F);
-               g.text(font, NOTE, -font.width(NOTE) / 2, -9 / 2, ARGB.color(alpha, 16777045), true);
+               g.drawString(font, NOTE, -font.width(NOTE) / 2, -9 / 2, ARGB.color(alpha, 16777045), true);
                g.pose().popMatrix();
             }
          }
@@ -101,12 +101,12 @@ public final class StaffGhost {
          float seconds = elapsed();
          if (stage == 0 && seconds >= 1.25F) {
             stage = 1;
-            mc.gui.hud.setTimes(10, 40, 15);
-            mc.gui.hud.setSubtitle(Component.literal("WATCHING YOU").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-            mc.gui.hud.setTitle(Component.literal(title).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+            mc.gui.setTimes(10, 40, 15);
+            mc.gui.setSubtitle(Component.literal("WATCHING YOU").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+            mc.gui.setTitle(Component.literal(title).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
          } else if (stage == 1 && seconds >= 4.5F) {
             stage = 2;
-            mc.gui.hud.resetTitleTimes();
+            mc.gui.resetTitleTimes();
             noteNanos = System.nanoTime();
             active = false;
             return;

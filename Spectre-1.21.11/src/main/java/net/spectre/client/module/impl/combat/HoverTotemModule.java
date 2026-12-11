@@ -45,7 +45,7 @@ public final class HoverTotemModule extends ClientModule {
                }
             }
 
-            mc.gameMode.handleClickType(screen.getMenu().containerId, hovered.index, swapButton, ClickType.SWAP, mc.player);
+            mc.gameMode.handleInventoryMouseClick(screen.getMenu().containerId, hovered.index, swapButton, ClickType.SWAP, mc.player);
          }
       }
    }

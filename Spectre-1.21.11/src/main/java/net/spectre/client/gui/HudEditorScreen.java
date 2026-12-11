@@ -3,7 +3,7 @@ package net.spectre.client.gui;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -22,15 +22,15 @@ public final class HudEditorScreen extends Screen {
    @Override
    public void onClose() {
       HudLayoutStore.getInstance().save();
-      Minecraft.getInstance().gui.setScreen(null);
+      Minecraft.getInstance().setScreen(null);
    }
 
    @Override
-   public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+   public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tickDelta) {
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float tickDelta) {
    }
 
    @Override

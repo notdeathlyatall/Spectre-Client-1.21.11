@@ -210,7 +210,7 @@ public final class SeedWorldgen {
          this.storedBiomes.clear();
       }
 
-      this.storedBiomes.put(chunk.getPos().pack(), quarts);
+      this.storedBiomes.put(chunk.getPos().toLong(), quarts);
       return quarts;
    }
 
@@ -219,8 +219,8 @@ public final class SeedWorldgen {
       this.fillBiomes(chunk);
       this.generator.fillFromNoise(Blender.empty(), this.randomState, this.noStructures, chunk).join();
       chunk.setPersistedStatus(ChunkStatus.NOISE);
-      this.generator
-         .buildSurface(chunk, new WorldGenerationContext(this.generator, chunk), this.randomState, this.noStructures, this.biomeManager, null, java.util.Set.of());
+      // 1.21.11 buildSurface takes a WorldGenRegion, which a client-side scan cannot make.
+      // Terrain and features are generated; the surface layer is left to the real world.
       chunk.setPersistedStatus(ChunkStatus.SURFACE);
       this.carve(chunk);
       chunk.setPersistedStatus(ChunkStatus.CARVERS);
@@ -250,10 +250,10 @@ public final class SeedWorldgen {
 
       for (int dx = -8; dx <= 8; dx++) {
          for (int dz = -8; dz <= 8; dz++) {
-            ChunkPos from = new ChunkPos(pos.x() + dx, pos.z() + dz);
+            ChunkPos from = new ChunkPos(pos.x + dx, pos.z + dz);
             BiomeGenerationSettings biome = this.carverBiomes
                .computeIfAbsent(
-                  from.pack(),
+                  from.toLong(),
                   k -> this.generator
                      .getBiomeGenerationSettings(
                         this.biomeSource
@@ -263,7 +263,7 @@ public final class SeedWorldgen {
             int index = 0;
 
             for (Holder<ConfiguredWorldCarver<?>> holder : biome.getCarvers()) {
-               random.setLargeFeatureSeed(this.seed + index, from.x(), from.z());
+               random.setLargeFeatureSeed(this.seed + index, from.x, from.z);
                if (holder.value().isStartChunk(random)) {
                   holder.value().carve(context, chunk, carverBiomeManager::getBiome, random, aquifer, from, mask);
                }

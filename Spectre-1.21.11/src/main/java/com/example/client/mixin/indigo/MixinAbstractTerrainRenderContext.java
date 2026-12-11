@@ -21,7 +21,7 @@ public abstract class MixinAbstractTerrainRenderContext {
       if (XrayModule.active != null) {
          float alpha = XrayModule.CURRENT_ALPHA.get()[0];
          if (!(alpha <= 0.0F) && !(alpha >= 1.0F)) {
-            quad.chunkLayer(ChunkSectionLayer.TRANSLUCENT);
+            quad.renderLayer(ChunkSectionLayer.TRANSLUCENT);
 
             for (int vertex = 0; vertex < 4; vertex++) {
                quad.color(vertex, ARGB.multiplyAlpha(quad.color(vertex), alpha));

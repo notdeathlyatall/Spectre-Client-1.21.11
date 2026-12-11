@@ -151,9 +151,9 @@ public final class ToggleToasts {
    }
 
    private static boolean hidden(Minecraft mc) {
-      return mc.gui.hud.isHidden() && mc.screen == null
+      return mc.options.hideGui && mc.screen == null
          ? true
-         : mc.gui.overlay() != null
+         : mc.getOverlay() != null
             || mc.screen instanceof LevelLoadingScreen
             || mc.screen instanceof GenericMessageScreen
             || mc.screen instanceof ProgressScreen;

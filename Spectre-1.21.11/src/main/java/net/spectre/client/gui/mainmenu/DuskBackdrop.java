@@ -2,7 +2,7 @@ package net.spectre.client.gui.mainmenu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -12,7 +12,7 @@ public final class DuskBackdrop {
    private DuskBackdrop() {
    }
 
-   public static void draw(GuiGraphicsExtractor graphics, int width, int height) {
+   public static void draw(GuiGraphics graphics, int width, int height) {
       if (width > 0 && height > 0) {
          float aspect = 16f / 9f, screen = (float)width / height;
          float u = screen < aspect ? (1-screen/aspect)*.5f : 0;

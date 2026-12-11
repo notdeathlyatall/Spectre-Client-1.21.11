@@ -175,7 +175,7 @@ public final class AutoInvTotemModule extends ClientModule {
    private void startInventoryPass(Minecraft mc, LocalPlayer player) {
       this.openedInventory = !(mc.screen instanceof InventoryScreen);
       if (this.openedInventory) {
-         mc.gui.setScreen(new InventoryScreen(player));
+         mc.setScreen(new InventoryScreen(player));
       }
 
       this.passSwaps = 0;
@@ -197,7 +197,7 @@ public final class AutoInvTotemModule extends ClientModule {
          }
 
          if (source != -1 && this.passSwaps < 2 && var8.getCarried().isEmpty()) {
-            mc.gameMode.handleClickType(var8.containerId, menuSlot(source), button, ClickType.SWAP, player);
+            mc.gameMode.handleInventoryMouseClick(var8.containerId, menuSlot(source), button, ClickType.SWAP, player);
             this.passSwaps++;
             if (this.inventoryHasWork(player) && this.passSwaps < 2) {
                this.schedule(AutoInvTotemModule.Step.INVENTORY_SWAP, this.swapDelay);

@@ -31,7 +31,7 @@ public abstract class MixinMouseHandler {
    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
    private void spectre$wheel(long window, double horizontal, double vertical, CallbackInfo ci) {
       Minecraft mc = Minecraft.getInstance();
-      if (vertical != 0.0 && window == mc.getWindow().handle() && mc.screen == null && mc.gui.overlay() == null) {
+      if (vertical != 0.0 && window == mc.getWindow().handle() && mc.screen == null && mc.getOverlay() == null) {
          if (ZoomModule.scroll(vertical) || FreecamModule.scroll(vertical)) {
             ci.cancel();
          }

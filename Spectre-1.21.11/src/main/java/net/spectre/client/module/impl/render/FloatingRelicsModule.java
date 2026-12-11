@@ -380,7 +380,7 @@ public final class FloatingRelicsModule extends ClientModule {
       if (this.live != 0) {
          Minecraft mc = Minecraft.getInstance();
          if (mc.level != null && mc.player != null) {
-            this.canvas.begin(mc.gameRenderer.mainCamera());
+            this.canvas.begin(mc.gameRenderer.getMainCamera());
             float pt = event.partialTick;
             float time = (float)(System.nanoTime() - EPOCH) / 1.0E9F;
             Frustum frustum = PerformanceModule.frustumCulling() ? event.frustum : null;

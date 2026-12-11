@@ -145,7 +145,7 @@ public final class PrimeChunkFinderModule extends ClientModule {
    }
 
    private static void warnDeepslateOnly(Minecraft mc) {
-      ToastManager toasts = mc.gui.toastManager();
+      ToastManager toasts = mc.getToastManager();
       if (toasts.getToast(PrimeChunkFinderModule.DeepslateToast.class, Toast.NO_TOKEN) == null) {
          toasts.addToast(new PrimeChunkFinderModule.DeepslateToast());
       }

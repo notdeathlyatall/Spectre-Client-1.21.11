@@ -15,7 +15,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.PrimitiveTopology;
 import java.nio.ByteBuffer;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
@@ -34,12 +33,12 @@ final class MotionBlurPass {
       .withLocation(Identifier.fromNamespaceAndPath("spectre", "pipeline/motion_blur"))
       .withVertexShader("core/screenquad")
       .withFragmentShader(Identifier.fromNamespaceAndPath("spectre", "core/motion_blur"))
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withSampler("InSampler").build())
-      .withBindGroupLayout(com.mojang.blaze3d.pipeline.BindGroupLayout.builder().withUniform("MotionBlurConfig", UniformType.UNIFORM_BUFFER).build())
-      .withColorTargetState(new com.mojang.blaze3d.pipeline.ColorTargetState(java.util.Optional.of(BlendFunction.TRANSLUCENT), com.mojang.blaze3d.GpuFormat.RGBA8_UNORM, 7))
+      .withSampler("InSampler")
+      .withUniform("MotionBlurConfig", UniformType.UNIFORM_BUFFER)
+      .withBlend(BlendFunction.TRANSLUCENT)
       
-      .withDepthStencilState(java.util.Optional.empty())
-      .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+      
+      
       .build();
    private static final Supplier<String> PASS_LABEL = () -> "Spectre motion blur";
    private static final Supplier<String> CONFIG_LABEL = () -> "Spectre motion blur config";
@@ -61,12 +60,12 @@ final class MotionBlurPass {
 
    static void apply(boolean worldRendered, float retention60) {
       Minecraft mc = Minecraft.getInstance();
-      RenderTarget main = mc.gameRenderer.mainRenderTarget();
+      RenderTarget main = mc.getMainRenderTarget();
       GpuTexture mainColor = main.getColorTexture();
       if (worldRendered
          && mc.level != null
          && mc.isGameLoadFinished()
-         && !mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState.isPanoramicMode
+         && !mc.gameRenderer.isPanoramicMode()
          && mainColor != null
          && main.width > 0
          && main.height > 0) {
@@ -109,11 +108,11 @@ final class MotionBlurPass {
       configData.putFloat(4, seed * 7.0F);
       encoder.writeToBuffer(configSlice, configData);
 
-      try (RenderPass pass = encoder.createRenderPass(PASS_LABEL, main.getColorTextureView(), java.util.Optional.empty())) {
+      try (RenderPass pass = encoder.createRenderPass(PASS_LABEL, main.getColorTextureView(), java.util.OptionalInt.empty())) {
          pass.setPipeline(PIPELINE);
          pass.setUniform("MotionBlurConfig", configSlice);
          pass.bindTexture("InSampler", history.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-         pass.draw(0, 3, 0, 1);
+         pass.draw(0, 3);
       }
    }
 
@@ -132,7 +131,7 @@ final class MotionBlurPass {
    }
 
    private static void allocate(int width, int height) {
-      history = new TextureTarget("Spectre motion blur history", width, height, false, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      history = new TextureTarget("Spectre motion blur history", width, height, false);
       config = RenderSystem.getDevice().createBuffer(CONFIG_LABEL, 136, 16L);
       configSlice = config.slice();
       configData = BufferUtils.createByteBuffer(16);

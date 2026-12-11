@@ -4,7 +4,7 @@ import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
-import com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView;
+import com.mojang.blaze3d.buffers.GpuBuffer.MappedView;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.platform.Lighting.Entry;
@@ -14,7 +14,7 @@ import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import imgui.ImDrawList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -31,7 +31,7 @@ import net.spectre.client.imgui.ImGuiManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.PerspectiveProjectionMatrixBuffer;
 
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -66,7 +66,7 @@ public final class ItemIcons {
    private static final int[] VIEWPORT = new int[4];
    private static GpuTexture depth;
    private static GpuTextureView depthView;
-   private static ProjectionMatrixBuffer projection;
+   private static PerspectiveProjectionMatrixBuffer projection;
    private static GpuBuffer readback;
    private static ByteBuffer straightened;
    private static boolean straightenFailed;
@@ -297,13 +297,13 @@ public final class ItemIcons {
    private static void allocate(ItemIcons.Sheet sheet) {
       GpuDevice device = RenderSystem.getDevice();
       if (depth == null) {
-         depth = device.createTexture("Spectre HUD icon depth", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_DST, GpuFormat.D32_FLOAT, 512, 512, 1, 1);
+         depth = device.createTexture("Spectre HUD icon depth", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_DST, TextureFormat.DEPTH32, 512, 512, 1, 1);
          depthView = device.createTextureView(depth);
       }
 
-      sheet.color = device.createTexture("Spectre HUD icons " + sheet.px, 15, GpuFormat.RGBA8_UNORM, 512, 512, 1, 1);
+      sheet.color = device.createTexture("Spectre HUD icons " + sheet.px, 15, TextureFormat.RGBA8, 512, 512, 1, 1);
       sheet.colorView = device.createTextureView(sheet.color);
-      device.createCommandEncoder().clearColorAndDepthTextures(sheet.color, new org.joml.Vector4f(), depth, 0.0);
+      device.createCommandEncoder().clearColorAndDepthTextures(sheet.color, 0, depth, 0.0);
       if (sheet.color instanceof GlTexture gl) {
          nearest(gl);
       }
@@ -315,7 +315,7 @@ public final class ItemIcons {
       Minecraft mc = Minecraft.getInstance();
       int side = target.getWidth(0);
       int glY = side - y - cell;
-      RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target, new org.joml.Vector4f(), targetDepth, 0.0, x, glY, cell, cell);
+      RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target, 0, targetDepth, 0.0, x, glY, cell, cell);
       GpuTextureView colorBefore = RenderSystem.outputColorTextureOverride;
       GpuTextureView depthBefore = RenderSystem.outputDepthTextureOverride;
       GpuBufferSlice lightsBefore = RenderSystem.getShaderLights();
@@ -330,15 +330,10 @@ public final class ItemIcons {
       try {
          RenderSystem.outputColorTextureOverride = targetView;
          RenderSystem.outputDepthTextureOverride = targetDepthView;
-         if (projection == null) {
-            projection = new ProjectionMatrixBuffer("Spectre icons");
-         }
-
-         var iconProjection = new net.minecraft.client.renderer.Projection();
-         iconProjection.setupOrtho(-1000, 1000, side, side, true);
-         RenderSystem.setProjectionMatrix(projection.getBuffer(iconProjection), ProjectionType.ORTHOGRAPHIC);
+         // 1.21.11: reuse the projection already set for the GUI instead of building one.
+         RenderSystem.setProjectionMatrix(RenderSystem.getProjectionMatrixBuffer(), ProjectionType.ORTHOGRAPHIC);
          Entry light = model.usesBlockLight() ? Entry.ITEMS_3D : Entry.ITEMS_FLAT;
-         mc.gameRenderer.lighting().setupFor(light);
+         mc.gameRenderer.getLighting().setupFor(light);
          RenderSystem.enableScissorForRenderTypeDraws(x, glY, cell, cell);
          PoseStack pose = new PoseStack();
          pose.translate(x + cell * 0.5F, y + cell * 0.5F, 0.0F);
@@ -388,7 +383,7 @@ public final class ItemIcons {
 
             straightened.clear().limit(bytes);
 
-            try (MappedView view = readback.slice(0L, bytes).map(true, false)) {
+            try (MappedView view = encoder.mapBuffer(readback.slice(0L, bytes), true, false)) {
                ByteBuffer read = view.data();
 
                for (int i = 0; i < bytes; i += 4) {
@@ -403,7 +398,7 @@ public final class ItemIcons {
                }
             }
 
-            encoder.writeToTexture(page, straightened, 0, 0, x, y, cell, cell);
+            encoder.writeToTexture(page, straightened, Format.RGBA, 0, 0, x, y, cell, cell);
          } catch (RuntimeException var19) {
             straightenFailed = true;
             LOGGER.warn("Couldn't read icons back; see-through ones stay darker", var19);

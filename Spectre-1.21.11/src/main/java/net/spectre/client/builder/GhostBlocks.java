@@ -9,8 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.model.object.chest.ChestModel;
 import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.blockentity.ChestRenderer;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.ChestRenderState.ChestMaterialType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.*;
@@ -33,7 +34,7 @@ final class GhostBlocks {
     private final Map<Identifier,List<Face>> batches=new LinkedHashMap<>();
     private final List<Chest> chests=new ArrayList<>();
     private final Map<ChestType,ChestModel> chestModels=new EnumMap<>(ChestType.class);
-    private ProjectionMatrixBuffer projection;
+    private PerspectiveProjectionMatrixBuffer projection;
     private int renderedFaces;
     void begin(){batches.clear();chests.clear();renderedFaces=0;}
     void clear(){begin();models.clear();chestModels.clear();}
@@ -42,8 +43,8 @@ final class GhostBlocks {
     List<Quad> model(BlockState state){return models.get(state);}
     void prepare(BlockState state){
         if(models.containsKey(state))return;
-        var mc=Minecraft.getInstance();var parts=new ArrayList<BlockStateModelPart>();
-        mc.getModelManager().getBlockStateModelSet().get(state).collectParts(RandomSource.create(42),parts);
+        var mc=Minecraft.getInstance();var parts=new ArrayList<BlockModelPart>();
+        mc.getModelManager().getBlockModelShaper().getBlockModel(state).collectParts(RandomSource.create(42),parts);
         var quads=new ArrayList<Quad>();
         for(var part:parts)for(int side=-1;side<6;side++){
             Direction cull=side<0?null:Direction.values()[side];
@@ -53,8 +54,8 @@ final class GhostBlocks {
                     var p=q.position(i);xyz[i*3]=p.x();xyz[i*3+1]=p.y();xyz[i*3+2]=p.z();
                     uv[i*2]=UVPair.unpackU(q.packedUV(i));uv[i*2+1]=UVPair.unpackV(q.packedUV(i));
                 }
-                float shade=q.materialInfo().shade()?switch(q.direction()){case UP->1;case DOWN->.55F;case EAST,WEST->.8F;default->.9F;}:1;
-                quads.add(new Quad(xyz,uv,q.materialInfo().sprite().atlasLocation(),q.direction(),q.materialInfo().tintIndex(),shade,cull));
+                float shade=q.shade()?switch(q.direction()){case UP->1;case DOWN->.55F;case EAST,WEST->.8F;default->.9F;}:1;
+                quads.add(new Quad(xyz,uv,q.sprite().atlasLocation(),q.direction(),q.tintIndex(),shade,cull));
             }
         }
         if(quads.isEmpty()&&(state.is(Blocks.WATER)||state.is(Blocks.LAVA))){
@@ -75,7 +76,7 @@ final class GhostBlocks {
     }
     void add(Quad quad,BlockState state,BlockPos pos,boolean conflict){
         int tint=0xffffff;
-        if(quad.tint>=0){var source=Minecraft.getInstance().getBlockColors().getTintSource(state,quad.tint);if(source!=null)tint=source.color(state);}
+        if(quad.tint>=0)tint=Minecraft.getInstance().getBlockColors().getColor(state,null,null,quad.tint);
         float r=(tint>>16&255)*quad.shade,g=(tint>>8&255)*quad.shade,b=(tint&255)*quad.shade;
         // Keep the material readable; the cyan/red edge is the main highlight.
         int color=0x88000000|Math.round(r*(conflict?1:.92F))<<16|Math.round(g*(conflict?.58F:1))<<8|Math.round(b*(conflict?.58F:1));
@@ -94,22 +95,32 @@ final class GhostBlocks {
         });
         for(var chest:chests){
             var state=chest.state;var type=state.hasProperty(ChestBlock.TYPE)?state.getValue(ChestBlock.TYPE):ChestType.SINGLE;
-            var model=chestModels.computeIfAbsent(type,t->new ChestModel(mc.getEntityModels().bakeLayer(ChestRenderer.LAYERS.select(t))));
+            // 1.21.11 bakes one chest model; double chests preview as single chests.
+            var model=chestModels.computeIfAbsent(type,t->new ChestModel(mc.getEntityModels().bakeLayer(net.minecraft.client.model.geom.ModelLayers.CHEST)));
             var material=state.is(Blocks.ENDER_CHEST)?ChestMaterialType.ENDER_CHEST:state.is(Blocks.TRAPPED_CHEST)?ChestMaterialType.TRAPPED:ChestMaterialType.REGULAR;
             if(state.getBlock() instanceof CopperChestBlock copper)material=switch(copper.getState()){
                 case UNAFFECTED->ChestMaterialType.COPPER_UNAFFECTED;case EXPOSED->ChestMaterialType.COPPER_EXPOSED;
                 case WEATHERED->ChestMaterialType.COPPER_WEATHERED;case OXIDIZED->ChestMaterialType.COPPER_OXIDIZED;};
-            var sprite=mc.getAtlasManager().get(Sheets.chooseSprite(material,type));
+            var sprite=mc.getAtlasManager().get(switch(material){
+                case ENDER_CHEST->Sheets.ENDER_CHEST_LOCATION;case TRAPPED->Sheets.CHEST_TRAP_LOCATION;
+                case COPPER_UNAFFECTED->Sheets.COPPER_CHEST_LOCATION;case COPPER_EXPOSED->Sheets.EXPOSED_COPPER_CHEST_LOCATION;
+                case COPPER_WEATHERED->Sheets.WEATHERED_COPPER_CHEST_LOCATION;case COPPER_OXIDIZED->Sheets.OXIDIZED_COPPER_CHEST_LOCATION;
+                default->Sheets.CHEST_LOCATION;});
             poses.pushPose();poses.translate(chest.pos.getX()-eye.x,chest.pos.getY()-eye.y,chest.pos.getZ()-eye.z);
-            poses.mulPose(ChestRenderer.modelTransformation(state.getValue(ChestBlock.FACING)));
+            poses.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-state.getValue(ChestBlock.FACING).toYRot()));
             submissions.submitModel(model,0F,poses,RenderTypes.entityTranslucentEmissive(sprite.atlasLocation(),false),0xF000F0,OverlayTexture.NO_OVERLAY,chest.conflict?0x88FF9999:0x88EBFFFF,sprite,0,null);
             poses.popPose();
         }
-        if(projection==null)projection=new ProjectionMatrixBuffer("spectre ghost blocks");
+        if(projection==null)projection=new PerspectiveProjectionMatrixBuffer("spectre ghost blocks");
         var previousFog=RenderSystem.getShaderFog();var modelView=RenderSystem.getModelViewStack();
         RenderSystem.backupProjectionMatrix();RenderSystem.setProjectionMatrix(projection.getBuffer(projectionMatrix),ProjectionType.PERSPECTIVE);
         modelView.pushMatrix();modelView.mul(view);RenderSystem.setShaderFog(fog);
-        try{mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submissions);renderedFaces=batches.values().stream().mapToInt(List::size).sum()+chests.size()*18;}
+        try(FeatureRenderDispatcher features=new FeatureRenderDispatcher(submissions,mc.getBlockRenderer(),
+                mc.renderBuffers().bufferSource(),mc.getAtlasManager(),mc.renderBuffers().outlineBufferSource(),
+                mc.renderBuffers().bufferSource(),mc.font)){
+            features.renderAllFeatures();
+            renderedFaces=batches.values().stream().mapToInt(List::size).sum()+chests.size()*18;
+        }
         finally{modelView.popMatrix();RenderSystem.restoreProjectionMatrix();RenderSystem.setShaderFog(previousFog);}
     }
 }

@@ -319,16 +319,16 @@ public final class AdvancedScanner implements AutoCloseable {
    }
 
    private void updateArea(ClientLevel level, ChunkPos center, int radius) {
-      boolean moved = center.x() != this.areaX || center.z() != this.areaZ || radius != this.areaRadius;
+      boolean moved = center.x != this.areaX || center.z != this.areaZ || radius != this.areaRadius;
       if (moved || this.areaStale && this.ticks % 20L == 0L) {
          this.areaStale = false;
-         this.areaX = center.x();
-         this.areaZ = center.z();
+         this.areaX = center.x;
+         this.areaZ = center.z;
          this.areaRadius = radius;
          LongOpenHashSet chunks = new LongOpenHashSet();
 
-         for (int x = center.x() - radius; x <= center.x() + radius; x++) {
-            for (int z = center.z() - radius; z <= center.z() + radius; z++) {
+         for (int x = center.x - radius; x <= center.x + radius; x++) {
+            for (int z = center.z - radius; z <= center.z + radius; z++) {
                if (insideWorldLimit(x, z) && level.getChunkSource().getChunkNow(x, z) != null) {
                   chunks.add(ChunkPos.asLong(x, z));
                }
@@ -339,8 +339,8 @@ public final class AdvancedScanner implements AutoCloseable {
          this.clusters.keySet().retainAll(chunks);
          dropOutside(this.results, chunks);
          int reach = radius + 1 + 1 + 1;
-         this.shownSent.removeIf(key -> Math.max(Math.abs(ChunkPos.getX(key) - center.x()), Math.abs(ChunkPos.getZ(key) - center.z())) > reach);
-         this.send(new AdvancedScanner.Want(chunks, center.x(), center.z()));
+         this.shownSent.removeIf(key -> Math.max(Math.abs(ChunkPos.getX(key) - center.x), Math.abs(ChunkPos.getZ(key) - center.z)) > reach);
+         this.send(new AdvancedScanner.Want(chunks, center.x, center.z));
       }
    }
 
