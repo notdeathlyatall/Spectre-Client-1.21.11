@@ -9,6 +9,7 @@ import net.spectre.client.module.impl.client.RegionMapModule;
 import net.spectre.client.module.impl.client.HiveMapModule;
 import net.spectre.client.module.impl.client.SpotifyHudModule;
 import net.spectre.client.module.impl.client.WindowsModule;
+import net.spectre.client.module.impl.client.AnticheatModule;
 import net.spectre.client.module.impl.combat.AimAssistModule;
 import net.spectre.client.module.impl.combat.AutoInvTotemModule;
 import net.spectre.client.module.impl.combat.CrystalAuraModule;
@@ -235,6 +236,7 @@ public final class BuiltinModuleProvider implements ModuleProvider {
          new LowHealthWarningModule(),
          new HudModule(),
          new WindowsModule(),
+         new AnticheatModule(),
          new net.spectre.client.module.impl.client.SpectreZeroModule(),
          new SpotifyHudModule(),
          new RegionMapModule(),
