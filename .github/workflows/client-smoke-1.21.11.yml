@@ -42,7 +42,7 @@ jobs:
           xvfb-run -a bash -c '
             (
               for attempt in $(seq 1 180); do
-                if xwininfo -root -tree 2>/dev/null | grep -qi "Minecraft"; then
+                if xwininfo -root -tree 2>/dev/null | grep -Eq '^[[:space:]]+[1-9][0-9]* children?:'; then
                   touch "$GITHUB_WORKSPACE/minecraft-window-seen"
                   exit 0
                 fi
