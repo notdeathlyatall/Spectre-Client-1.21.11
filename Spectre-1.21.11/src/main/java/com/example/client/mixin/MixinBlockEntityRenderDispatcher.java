@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinBlockEntityRenderDispatcher {
    @Inject(method = "tryExtractRenderState", at = @At("HEAD"), cancellable = true)
    private void spectre$xraySkipHiddenBlockEntity(
-      BlockEntity blockEntity, float partialTick, CrumblingOverlay overlay, boolean debug, CallbackInfoReturnable<BlockEntityRenderState> cir
+      BlockEntity blockEntity, float partialTick, CrumblingOverlay overlay, CallbackInfoReturnable<BlockEntityRenderState> cir
    ) {
       XrayModule.Snapshot snapshot = XrayModule.active;
       if (snapshot != null) {
