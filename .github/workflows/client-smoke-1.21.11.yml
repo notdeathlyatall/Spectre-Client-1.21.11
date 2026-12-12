@@ -1,0 +1,61 @@
+name: 1.21.11 client smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - freebuff/7121f9ee6a31051d675fdaf5
+
+permissions:
+  contents: read
+
+jobs:
+  client-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 9.5.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.5.1"
+
+      - name: Launch the client with software graphics
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=TERM 180s xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 \
+            gradle :Spectre-1.21.11:runClient --no-daemon \
+              -Porg.gradle.java.installations.paths="$JAVA_HOME" 2>&1 | tee client-smoke.log
+          status=${PIPESTATUS[0]}
+          if [[ $status -ne 0 && $status -ne 124 ]]; then
+            exit "$status"
+          fi
+
+      - name: Check that Minecraft reached its initialized screen
+        if: always()
+        shell: bash
+        run: |
+          if ! grep -Eq 'Sound engine started|Reloaded [0-9]+ recipes' client-smoke.log; then
+            echo "Minecraft did not reach the initialized screen."
+            exit 1
+          fi
+
+      - name: Upload client logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-smoke-logs
+          path: |
+            client-smoke.log
+            Spectre-1.21.11/run/logs/latest.log
+            Spectre-1.21.11/run/crash-reports/*.txt
+          if-no-files-found: warn
