@@ -44,6 +44,12 @@ jobs:
         if: always()
         shell: bash
         run: |
+          {
+            echo '### Client smoke log excerpt'
+            echo '```text'
+            tail -n 100 client-smoke.log 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           if ! grep -Eq 'Sound engine started|Reloaded [0-9]+ recipes' client-smoke.log; then
             echo "Minecraft did not reach the initialized screen."
             exit 1
