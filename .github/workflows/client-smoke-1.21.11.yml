@@ -28,14 +28,39 @@ jobs:
         with:
           gradle-version: "9.5.1"
 
+      - name: Install X11 window inspection tools
+        run: |
+          if ! command -v xwininfo >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y x11-utils
+          fi
+
       - name: Launch the client with software graphics
         shell: bash
         run: |
           set +e
-          timeout --signal=TERM 180s xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 \
-            gradle :Spectre-1.21.11:runClient --no-daemon \
-              -Porg.gradle.java.installations.paths="$JAVA_HOME" 2>&1 | tee client-smoke.log
-          status=${PIPESTATUS[0]}
+          xvfb-run -a bash -c '
+            (
+              for attempt in $(seq 1 180); do
+                if xwininfo -root -tree 2>/dev/null | grep -qi "Minecraft"; then
+                  touch "$GITHUB_WORKSPACE/minecraft-window-seen"
+                  exit 0
+                fi
+                sleep 1
+              done
+            ) &
+            watcher=$!
+            timeout --signal=TERM 180s env LIBGL_ALWAYS_SOFTWARE=1 \
+              gradle :Spectre-1.21.11:runClient --no-daemon \
+                -Porg.gradle.java.installations.paths="$JAVA_HOME" > "$GITHUB_WORKSPACE/client-smoke.log" 2>&1
+            status=$?
+            wait "$watcher"
+            tail -n 100 "$GITHUB_WORKSPACE/client-smoke.log"
+            if [[ $status -ne 0 && $status -ne 124 ]]; then
+              exit "$status"
+            fi
+          '
+          status=$?
           if [[ $status -ne 0 && $status -ne 124 ]]; then
             exit "$status"
           fi
@@ -50,8 +75,12 @@ jobs:
             tail -n 100 client-smoke.log 2>/dev/null || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          if ! grep -Eq 'Sound engine started|Reloaded [0-9]+ recipes' client-smoke.log; then
-            echo "Minecraft did not reach the initialized screen."
+          if [[ ! -e minecraft-window-seen ]] || ! grep -Fq "Module provider 'builtin' contributed 115 modules" client-smoke.log; then
+            echo "Minecraft did not create its window and initialize Spectre."
+            exit 1
+          fi
+          if grep -Eq 'Game crashed|Failed to initialize GLFW|InvalidInjectionException' client-smoke.log; then
+            echo "Minecraft logged a startup crash."
             exit 1
           fi
 
