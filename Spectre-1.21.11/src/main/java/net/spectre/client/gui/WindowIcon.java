@@ -28,6 +28,11 @@ public final class WindowIcon {
    public static void apply(long window) {
       int platform = GLFW.glfwGetPlatform();
       if (platform == 393217 || platform == 393220) {
+         String customPath = net.spectre.client.module.impl.client.WindowsModule.customIconPath();
+         if (!customPath.isEmpty() && applyCustom(window, customPath)) {
+            return;
+         }
+
          List<ByteBuffer> pixels = new ArrayList<>(SIZES.length);
 
          try {
@@ -81,6 +86,43 @@ public final class WindowIcon {
          } finally {
             pixels.forEach(STBImage::stbi_image_free);
          }
+      }
+   }
+
+   private static boolean applyCustom(long window, String path) {
+      IntBuffer width = MemoryUtil.memAllocInt(1);
+      IntBuffer height = MemoryUtil.memAllocInt(1);
+      IntBuffer channels = MemoryUtil.memAllocInt(1);
+      ByteBuffer pixels = null;
+      try {
+         pixels = STBImage.stbi_load(path, width, height, channels, 4);
+         if (pixels == null) {
+            LOGGER.warn("[Spectre] Could not load custom window icon '{}': {}", path, STBImage.stbi_failure_reason());
+            return false;
+         }
+         if (width.get(0) <= 0 || height.get(0) <= 0 || width.get(0) > 1024 || height.get(0) > 1024) {
+            LOGGER.warn("[Spectre] Ignoring custom window icon '{}' with unsupported dimensions {}x{}", path, width.get(0), height.get(0));
+            return false;
+         }
+         try (MemoryStack stack = MemoryStack.stackPush()) {
+            GLFWImage.Buffer image = GLFWImage.malloc(1, stack);
+            image.position(0);
+            image.width(width.get(0));
+            image.height(height.get(0));
+            image.pixels(pixels);
+            GLFW.glfwSetWindowIcon(window, image);
+         }
+         return true;
+      } catch (RuntimeException exception) {
+         LOGGER.warn("[Spectre] Failed to apply custom window icon '{}'", path, exception);
+         return false;
+      } finally {
+         if (pixels != null) {
+            STBImage.stbi_image_free(pixels);
+         }
+         MemoryUtil.memFree(width);
+         MemoryUtil.memFree(height);
+         MemoryUtil.memFree(channels);
       }
    }
 
