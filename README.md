@@ -10,7 +10,7 @@ A Fabric client for Minecraft with a custom interface and client-side modules.
 - Minecraft 26.2
 - Fabric Loader
 - Fabric API
-
+Please try porting the mod for your other wanted version, It took 2 Week, 25+ hours to port this mod to 1.21.11. Imagine porting to all versions and loaders💀
 ## Features
 
 - Custom Spectre menu. Press **Right Shift** to open it.
