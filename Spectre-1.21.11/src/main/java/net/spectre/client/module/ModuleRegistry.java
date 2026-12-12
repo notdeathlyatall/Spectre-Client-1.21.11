@@ -79,6 +79,13 @@ public final class ModuleRegistry {
       return enabled;
    }
 
+   /** Disable all active modules when the client changes worlds or servers. */
+   public static void disableAll() {
+      for (ClientModule module : List.copyOf(enabled())) {
+         module.setEnabled(false);
+      }
+   }
+
    public static <T> List<T> instancesOf(Class<T> type) {
       List<ClientModule> current = all();
       ModuleRegistry.TypeIndex index = types;
