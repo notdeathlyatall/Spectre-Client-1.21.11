@@ -40,9 +40,7 @@ public final class ImGuiScreen extends Screen {
 
    @Override
    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-      if (ThemeStore.get().menuBlur.get()) {
-         super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-      }
+      super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
    }
 
    @Override
