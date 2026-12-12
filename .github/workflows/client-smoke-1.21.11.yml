@@ -76,6 +76,11 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [[ ! -e minecraft-window-seen ]] || ! grep -Fq "Module provider 'builtin' contributed 115 modules" client-smoke.log; then
+            while IFS= read -r line; do
+              line=${line//'%'/'%25'}
+              line=${line//$'\r'/'%0D'}
+              echo "::error file=.github/workflows/client-smoke-1.21.11.yml,line=1,title=Client startup log::$line"
+            done < <(grep -Ei 'ERROR|FAILED|GLFW|OpenGL|mixin|Spectre|Loading Minecraft|Setting user|Exception|Backend library|Module provider' client-smoke.log | tail -n 30 || true)
             echo "Minecraft did not create its window and initialize Spectre."
             exit 1
           fi
