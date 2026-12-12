@@ -15,10 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinGameRenderer {
    // 1.21.11 has no Minecraft.renderFrame/GpuSurface.present().
    // The frame is drawn by runTick(), which copies the main render target to
-   // the window with RenderTarget.blitToScreen(). Draw ImGui just before that copy.
-   @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitToScreen()V"))
+   // Minecraft copies the frame to the window with RenderTarget.blitToScreen().
+   // Draw ImGui after that copy so the vanilla frame cannot cover the menu.
+   @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitToScreen()V", shift = At.Shift.AFTER))
    private void spectre$beforeSwap(CallbackInfo ci) {
-      StreamOverlay.endFrame();
       ImGuiManager.getInstance().renderIfActive();
+      StreamOverlay.endFrame();
    }
 }

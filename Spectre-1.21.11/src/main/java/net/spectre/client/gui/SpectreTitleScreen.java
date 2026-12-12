@@ -3,7 +3,6 @@ package net.spectre.client.gui;
 import net.spectre.client.config.ThemeStore;
 import net.spectre.client.imgui.ImGuiManager;
 import net.spectre.client.module.impl.client.SpectreZeroModule;
-import net.spectre.client.gui.mainmenu.DuskBackdrop;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,7 +15,7 @@ public final class SpectreTitleScreen extends TitleScreen {
    private final MainMenuRenderer menu = new MainMenuRenderer(this);
 
    public static boolean enabled() {
-      return ThemeStore.get().customMainMenu.get() && !SpectreZeroModule.on();
+      return false;
    }
 
    @Override
@@ -46,12 +45,12 @@ public final class SpectreTitleScreen extends TitleScreen {
 
    @Override
    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      DuskBackdrop.draw(graphics, this.width, this.height);
+      super.renderBackground(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override
    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-      // ImGuiManager draws the custom menu after this screen pass.
+      super.render(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override
