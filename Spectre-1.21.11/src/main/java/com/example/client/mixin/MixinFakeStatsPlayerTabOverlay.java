@@ -28,7 +28,7 @@ public abstract class MixinFakeStatsPlayerTabOverlay {
    }
 
    @WrapOperation(
-      method = "extractRenderState",
+      method = "render",
       at = @At(
          value = "INVOKE",
          target = "Lnet/minecraft/world/scores/Scoreboard;getPlayerScoreInfo(Lnet/minecraft/world/scores/ScoreHolder;Lnet/minecraft/world/scores/Objective;)Lnet/minecraft/world/scores/ReadOnlyScoreInfo;"
@@ -39,7 +39,7 @@ public abstract class MixinFakeStatsPlayerTabOverlay {
    }
 
    @ModifyArg(
-      method = "extractRenderState",
+      method = "render",
       at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/client/gui/Font;split(Lnet/minecraft/network/chat/FormattedText;I)Ljava/util/List;"),
       index = 0
    )
@@ -48,7 +48,7 @@ public abstract class MixinFakeStatsPlayerTabOverlay {
    }
 
    @ModifyArg(
-      method = "extractRenderState",
+      method = "render",
       at = @At(value = "INVOKE", ordinal = 1, target = "Lnet/minecraft/client/gui/Font;split(Lnet/minecraft/network/chat/FormattedText;I)Ljava/util/List;"),
       index = 0
    )

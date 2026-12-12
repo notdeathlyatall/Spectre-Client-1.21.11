@@ -15,10 +15,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Environment(EnvType.CLIENT)
 @Mixin(LevelRenderer.class)
 public abstract class MixinJumpCirclesLevelRenderer {
-   @Inject(method = "submitBlockDestroyAnimation", at = @At("HEAD"))
-   private void spectre$jumpCircles(PoseStack poseStack, SubmitNodeCollector crumblingBuffers, LevelRenderState levelRenderState, CallbackInfo ci) {
+   // 1.21.11 has no submitBlockDestroyAnimation. submitEntities is the
+   // per-frame hook that gives us a SubmitNodeCollector and the level state.
+   @Inject(method = "submitEntities", at = @At("HEAD"))
+   private void spectre$jumpCircles(PoseStack poseStack, LevelRenderState levelRenderState, SubmitNodeCollector collector, CallbackInfo ci) {
       if (JumpCirclesModule.active != null) {
-         JumpCirclesModule.renderLevel(levelRenderState.cameraRenderState, crumblingBuffers);
+         JumpCirclesModule.renderLevel(levelRenderState.cameraRenderState, collector);
       }
    }
 }

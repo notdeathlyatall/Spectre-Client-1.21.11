@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemInHandRenderer.class)
 public abstract class MixinSwingAnimationItemInHandRenderer {
    @WrapOperation(
-      method = "submitArmWithItem",
+      method = "renderArmWithItem",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;swingArm(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V")
    )
    private void spectre$swingStyle(

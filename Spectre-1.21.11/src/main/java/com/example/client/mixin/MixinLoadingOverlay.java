@@ -11,17 +11,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Environment(EnvType.CLIENT)
 @Mixin(LoadingOverlay.class)
 public abstract class MixinLoadingOverlay {
-   @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"), index = 4)
+   @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"), index = 4)
    private int spectre$backgroundFill(int argb) {
-      return LoadingScreens.backgroundColor(argb);
-   }
-
-   @ModifyArg(
-      method = "extractRenderState",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;setVector4fFromARGB32(Lorg/joml/Vector4f;I)Lorg/joml/Vector4f;"),
-      index = 1
-   )
-   private int spectre$backgroundClear(int argb) {
       return LoadingScreens.backgroundColor(argb);
    }
 }

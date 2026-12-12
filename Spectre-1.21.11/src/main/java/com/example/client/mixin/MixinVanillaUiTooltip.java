@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TooltipRenderUtil.class)
 abstract class MixinVanillaUiTooltip {
-    @Inject(method="extractTooltipBackground",at=@At("HEAD"),cancellable=true)
+    @Inject(method="renderTooltipBackground",at=@At("HEAD"),cancellable=true)
     private static void spectre$tooltip(GuiGraphics g,int x,int y,int w,int h,Identifier style,CallbackInfo ci){
         if(VanillaUi.enabled()&&style==null){VanillaUi.panel(g,x-5,y-5,w+10,h+10,true,250);ci.cancel();}
     }

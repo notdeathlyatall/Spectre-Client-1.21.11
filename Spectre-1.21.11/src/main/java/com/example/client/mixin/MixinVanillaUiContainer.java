@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractContainerScreen.class)
 abstract class MixinVanillaUiContainer {
-    @Inject(method="extractSlot",at=@At("HEAD"))
+    @Inject(method="renderSlot",at=@At("HEAD"))
     private void spectre$slot(GuiGraphics g,Slot slot,int mx,int my,CallbackInfo ci){
         if(VanillaUi.enabled())VanillaUi.slot(g,slot.x-1,slot.y-1,slot==((AccessorAbstractContainerScreen<?>)(Object)this).spectre$getHoveredSlot());
     }

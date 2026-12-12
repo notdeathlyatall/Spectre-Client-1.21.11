@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Environment(EnvType.CLIENT)
 @Mixin(LevelRenderer.class)
 public abstract class MixinBlockOverlayLevelRenderer {
-   @Inject(method = "submitBlockOutline", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "renderBlockOutline", at = @At("HEAD"), cancellable = true)
    private void spectre$hideVanillaOutline(CallbackInfo ci) {
       BlockOverlayModule module = ModuleRegistry.get(BlockOverlayModule.class);
       if (module != null && module.isEnabled()) {

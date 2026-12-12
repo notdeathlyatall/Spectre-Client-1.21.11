@@ -20,7 +20,7 @@ public abstract class MixinDuskBackdropScreen {
    @Shadow
    public int height;
 
-   @Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)
    private void spectre$duskBackdrop(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
       if (SpectreTitleScreen.enabled()) {
          ci.cancel();

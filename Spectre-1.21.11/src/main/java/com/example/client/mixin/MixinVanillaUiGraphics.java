@@ -23,6 +23,6 @@ abstract class MixinVanillaUiGraphics {
     private int spectre$containerColor(int color,RenderPipeline pipeline,Identifier texture,int x0,int x1,int y0,int y1,float u0,float u1,float v0,float v1,int original){
         return VanillaUi.textureTint(texture,color);
     }
-    @ModifyVariable(method={"text(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)V","text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V","text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V"},at=@At("HEAD"),argsOnly=true,ordinal=2)
+    @ModifyVariable(method={"drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)V","drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V","drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V"},at=@At("HEAD"),argsOnly=true,ordinal=2)
     private int spectre$legibleLabels(int color){return VanillaUi.textColor(color);}
 }

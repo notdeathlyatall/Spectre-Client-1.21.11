@@ -24,7 +24,7 @@ public abstract class MixinNameProtectPlayerTabOverlay {
    }
 
    @ModifyArg(
-      method = "extractRenderState",
+      method = "render",
       at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/client/gui/Font;split(Lnet/minecraft/network/chat/FormattedText;I)Ljava/util/List;"),
       index = 0
    )
@@ -33,7 +33,7 @@ public abstract class MixinNameProtectPlayerTabOverlay {
    }
 
    @ModifyArg(
-      method = "extractRenderState",
+      method = "render",
       at = @At(value = "INVOKE", ordinal = 1, target = "Lnet/minecraft/client/gui/Font;split(Lnet/minecraft/network/chat/FormattedText;I)Ljava/util/List;"),
       index = 0
    )
@@ -41,7 +41,7 @@ public abstract class MixinNameProtectPlayerTabOverlay {
       return NameProtectModule.protectText(footer);
    }
 
-   @WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerInfo;getSkin()Lnet/minecraft/world/entity/player/PlayerSkin;"))
+   @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerInfo;getSkin()Lnet/minecraft/world/entity/player/PlayerSkin;"))
    private PlayerSkin spectre$nameProtectTabHead(PlayerInfo info, Operation<PlayerSkin> original) {
       PlayerSkin real = (PlayerSkin)original.call(new Object[]{info});
       return NameProtectModule.hidesName(info.getProfile().name()) ? NameProtectModule.hiddenHead(info.getProfile().id(), real) : real;

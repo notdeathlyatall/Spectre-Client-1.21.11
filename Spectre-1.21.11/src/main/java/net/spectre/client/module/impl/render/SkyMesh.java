@@ -98,7 +98,8 @@ final class SkyMesh {
             modelView.mul(pose.last().pose());
             GpuBufferSlice transforms = RenderSystem.getDynamicUniforms()
                .writeTransform(modelView, new Vector4f(1.0F, 1.0F, 1.0F, alpha), new Vector3f(), new Matrix4f());
-            RenderTarget target = ((com.example.client.mixin.AccessorSkyRenderer)((com.example.client.mixin.AccessorLevelRenderer)Minecraft.getInstance().levelRenderer).spectre$skyRenderer()).spectre$renderTarget();
+            // 1.21.11 has no separate sky target: the sky draws into the main target.
+            RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
 
             try (RenderPass pass = RenderSystem.getDevice()
                   .createCommandEncoder()

@@ -6,7 +6,7 @@ import net.spectre.client.module.impl.render.CustomFovModule;
 import net.spectre.client.module.impl.render.NoRenderModule;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Environment(EnvType.CLIENT)
 @Mixin(ScreenEffectRenderer.class)
 public abstract class MixinScreenEffectRenderer {
-   @ModifyExpressionValue(method = "submit", at = @At(value = "NEW", target = "()Lcom/mojang/blaze3d/vertex/PoseStack;"))
+   @ModifyExpressionValue(method = "renderScreenEffect", at = @At(value = "NEW", target = "()Lcom/mojang/blaze3d/vertex/PoseStack;"))
    private PoseStack spectre$undoCustomFov(PoseStack poseStack) {
       float scale = CustomFovModule.screenEffectScale();
       if (scale != 1.0F) {
@@ -27,8 +27,8 @@ public abstract class MixinScreenEffectRenderer {
       return poseStack;
    }
 
-   @Inject(method = "submitFire", at = @At("HEAD"), cancellable = true)
-   private static void spectre$cancelFireOverlay(PoseStack poseStack, SubmitNodeCollector bufferSource, TextureAtlasSprite sprite, CallbackInfo ci) {
+   @Inject(method = "renderFire", at = @At("HEAD"), cancellable = true)
+   private static void spectre$cancelFireOverlay(PoseStack poseStack, MultiBufferSource bufferSource, TextureAtlasSprite sprite, CallbackInfo ci) {
       if (NoRenderModule.hideFireOverlay()) {
          ci.cancel();
       }

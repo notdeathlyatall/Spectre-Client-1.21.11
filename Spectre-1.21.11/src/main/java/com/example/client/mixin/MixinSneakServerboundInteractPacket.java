@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Environment(EnvType.CLIENT)
 @Mixin(ServerboundInteractPacket.class)
 public abstract class MixinSneakServerboundInteractPacket {
-   @ModifyVariable(method = "<init>(ILnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;Z)V", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+   @ModifyVariable(method = "<init>(IZLnet/minecraft/network/protocol/game/ServerboundInteractPacket$Action;)V", at = @At("HEAD"), ordinal = 0, argsOnly = true)
    private static boolean spectre$packetSneak(boolean usingSecondaryAction) {
       if (usingSecondaryAction) {
          return true;

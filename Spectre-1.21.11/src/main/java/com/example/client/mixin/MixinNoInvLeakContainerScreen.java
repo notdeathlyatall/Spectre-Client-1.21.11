@@ -32,7 +32,7 @@ public abstract class MixinNoInvLeakContainerScreen {
    @Shadow
    public abstract AbstractContainerMenu getMenu();
 
-   @WrapOperation(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;getItem()Lnet/minecraft/world/item/ItemStack;"))
+   @WrapOperation(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;getItem()Lnet/minecraft/world/item/ItemStack;"))
    private ItemStack spectre$noInvLeakSlot(Slot slot, Operation<ItemStack> original) {
       ItemStack stack = (ItemStack)original.call(new Object[]{slot});
       return NoInvLeakModule.ownSlot(slot)
@@ -40,12 +40,12 @@ public abstract class MixinNoInvLeakContainerScreen {
          : stack;
    }
 
-   @ModifyVariable(method = "extractFloatingItem", at = @At("HEAD"), argsOnly = true)
+   @ModifyVariable(method = "renderFloatingItem", at = @At("HEAD"), argsOnly = true)
    private ItemStack spectre$noInvLeakCarried(ItemStack stack, @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y) {
       return NoInvLeakModule.carried(stack, x, y);
    }
 
-   @Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "renderTooltip", at = @At("HEAD"), cancellable = true)
    private void spectre$noInvLeakTooltip(GuiGraphics guiGraphics, int x, int y, CallbackInfo ci) {
       if (NoInvLeakModule.hidesTooltips() && NoInvLeakModule.ownSlot(this.hoveredSlot)) {
          if (NoInvLeakModule.overlaying() && this.hoveredSlot.hasItem() && this.getMenu().getCarried().isEmpty()) {
