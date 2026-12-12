@@ -264,6 +264,11 @@ public final class ClickGuiRenderer {
       float indicator = GuiPalette.animationSpeed() <= 0 ? tab.ordinal() : workspaceMotion.ease(1, tab.ordinal(), dt, 18);
       dl.addRectFilled(x + navX + indicator * navW + 20, y + 48,
          x + navX + indicator * navW + navW - 24, y + 50, studioColor(0xCBDC56, open), 2);
+      ImGui.setCursorPos(workspaceW - 198, 12);
+      if (ImGui.button("Reset modules", 116, 28)) {
+         ModuleRegistry.disableAll();
+         ModuleConfigStore.getInstance().save();
+      }
       ImGui.setCursorPos(workspaceW - 56, 12);
       if (ImGui.invisibleButton("##studio_close", 22, 26)) Minecraft.getInstance().setScreen(null);
       studioText(dl, x + workspaceW - 52, y + 17, "x", 0xCDC2B6);

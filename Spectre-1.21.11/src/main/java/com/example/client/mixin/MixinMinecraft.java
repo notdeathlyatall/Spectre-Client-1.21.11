@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.spectre.client.event.EventBus;
 import net.spectre.client.event.impl.TickEvent;
 import net.spectre.client.gui.SpectreTitleScreen;
-import net.spectre.client.module.ModuleRegistry;
 import net.spectre.client.module.impl.misc.AutoEatModule;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,11 +25,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MixinMinecraft {
    @Shadow
    public ClientLevel level;
-
-   @Inject(method = "setLevel", at = @At("HEAD"))
-   private void spectre$disableModulesOnWorldChange(ClientLevel level, CallbackInfo ci) {
-      ModuleRegistry.disableAll();
-   }
 
    @Inject(method = "createTitle", at = @At("HEAD"), cancellable = true)
    private void spectre$windowTitle(CallbackInfoReturnable<String> cir) {
