@@ -45,11 +45,14 @@ public final class SpectreTitleScreen extends TitleScreen {
 
    @Override
    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+      super.renderBackground(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override
    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-
+      // The ImGui menu is drawn by ImGuiManager after this method. Keep the
+      // normal screen background pass so the title artwork is visible first.
+      this.renderBackground(graphics, mouseX, mouseY, partialTick);
    }
 
    @Override
