@@ -108,7 +108,8 @@ public final class VanillaUi {
     public static boolean enabled() {
         var mc=Minecraft.getInstance();
         var screen=renderScreen();
-        return mc!=null && mc.gui!=null && screen!=null && (screen.getClass().getName().startsWith("net.minecraft.")||screen instanceof net.spectre.client.media.MediaScreen)
+        return mc!=null && mc.gui!=null && screen!=null && !(screen instanceof net.minecraft.client.gui.screens.TitleScreen)
+            && (screen.getClass().getName().startsWith("net.minecraft.")||screen instanceof net.spectre.client.media.MediaScreen)
             && ThemeStore.get().customVanillaUi.get() && !net.spectre.client.module.impl.client.SpectreZeroModule.on();
     }
     private static net.minecraft.client.gui.screens.Screen renderScreen(){
