@@ -14,9 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public abstract class MixinGameRenderer {
    // 1.21.11 has no Minecraft.renderFrame/GpuSurface.present().
-   // The frame is drawn by RenderTarget.blitToScreen() and then presented by
-   // Window.updateDisplay(TracyFrameCapture) inside Minecraft.run().
-   @Inject(method = "run", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/Window;updateDisplay(Lcom/mojang/blaze3d/TracyFrameCapture;)V"))
+   // The frame is drawn by runTick(), which copies the main render target to
+   // the window with RenderTarget.blitToScreen(). Draw ImGui just before that copy.
+   @Inject(method = "runTick", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;blitToScreen()V"))
    private void spectre$beforeSwap(CallbackInfo ci) {
       StreamOverlay.endFrame();
       ImGuiManager.getInstance().renderIfActive();
