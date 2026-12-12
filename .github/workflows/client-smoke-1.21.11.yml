@@ -42,7 +42,9 @@ jobs:
           xvfb-run -a bash -c '
             (
               for attempt in $(seq 1 180); do
-                if xwininfo -root -tree 2>/dev/null | grep -Eq "^[[:space:]]+[1-9][0-9]* child(ren)?:"; then
+                tree=$(xwininfo -root -tree 2>&1)
+                printf '%s\n' "$tree" > "$GITHUB_WORKSPACE/xwininfo-tree.log"
+                if grep -Eq "^[[:space:]]+[1-9][0-9]* child(ren)?:" <<< "$tree"; then
                   touch "$GITHUB_WORKSPACE/minecraft-window-seen"
                   exit 0
                 fi
@@ -81,6 +83,10 @@ jobs:
               line=${line//$'\r'/'%0D'}
               echo "::error file=.github/workflows/client-smoke-1.21.11.yml,line=1,title=Client startup log::$line"
             done < <(grep -Ei 'ERROR|FAILED|GLFW|OpenGL|mixin|Spectre|Loading Minecraft|Setting user|Exception|Backend library|Module provider' client-smoke.log | tail -n 30 || true)
+            while IFS= read -r line; do
+              line=${line//'%'/'%25'}
+              echo "::error file=.github/workflows/client-smoke-1.21.11.yml,line=1,title=X11 window tree::$line"
+            done < <(tail -n 20 xwininfo-tree.log 2>/dev/null || true)
             echo "Minecraft did not create its window and initialize Spectre."
             exit 1
           fi
